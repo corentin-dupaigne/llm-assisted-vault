@@ -1,9 +1,18 @@
-1. Split the data into two sets, one for training, one for testing
 ---
+domain: machine-learning
+tags: [statistics]
+date: 2026-12-04
+para: Resources
+project: null
+---
+1. Split the data into two sets, one for training, one for testing
+
+______________________________________________________________________
+
 We first use linear regression. Linear regression fits a straight line to the training set.
 ![[Pasted image 20261202134256.png]]
 No matter how we try to fit the line it will never curve. Thus, the straight line will never capture the true relationship between height and weight (exact function).
-Because this straight line can't be curved like the true relationship it has a relatively large amount of biais. 
+Because this straight line can't be curved like the true relationship it has a relatively large amount of biais.
 
 But we can also use another machine learning method using a squiggly line to the training set, allowing to go through all points.
 ![[Pasted image 20261202134556.png]]
@@ -26,6 +35,7 @@ But it has high variability because its efficiency will depend a lot on the data
 While the straight line has relatively low variance because the sum of squares are very similar for different datasets. In other words, the straight line usually give good predictions and not great predictions but it constantly gives good predictions.
 
 Three commonly used methods to find the sweet spot between a simple problem and a complex one:
+
 - Regularization
 - Boosting
 - Bagging

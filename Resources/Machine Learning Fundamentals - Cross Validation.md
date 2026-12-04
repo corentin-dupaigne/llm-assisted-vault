@@ -1,3 +1,10 @@
+---
+domain: machine-learning
+tags: [statistics]
+date: 2026-12-04
+para: Resources
+project: null
+---
 We're trying to predict if a patient has a heart disease based on variables (the blue ones).
 ![[Pasted image 20261202140845.png]]
 
@@ -16,3 +23,7 @@ Estimate the parameters for the machine learning methods (training the algorithm
 Then we need to evaluate how well the machine learning methods works (testing the algorithm).
 
 A good method would be to use 75% person for training and 25% of the data for the testing.
+
+## Links
+
+- [[Machine Learning Fundamentals - Bias and Variance]]

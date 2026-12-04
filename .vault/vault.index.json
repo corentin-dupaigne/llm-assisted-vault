@@ -22,7 +22,8 @@
     "sustainability",
     "personal-finance",
     "cpp",
-    "mobile-security"
+    "mobile-security",
+    "machine-learning"
   ],
   "tags": [
     "pharmacology",
@@ -1140,6 +1141,51 @@
       "para": "Resources",
       "project": null,
       "date": "2026-11-27"
+    },
+    {
+      "title": "Gaussian splatting geometric accuracy coimparaison",
+      "path": "Projects/projet-recherche/Gaussian splatting geometric accuracy coimparaison.md",
+      "domain": "computer-vision",
+      "tags": [
+        "3d-reconstruction"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-12-04"
+    },
+    {
+      "title": "Machine Learning Fundamentals - Bias and Variance",
+      "path": "Resources/Machine Learning Fundamentals - Bias and Variance.md",
+      "domain": "machine-learning",
+      "tags": [
+        "statistics"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-04"
+    },
+    {
+      "title": "Machine Learning Fundamentals - Cross Validation",
+      "path": "Resources/Machine Learning Fundamentals - Cross Validation.md",
+      "domain": "machine-learning",
+      "tags": [
+        "statistics"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-04"
+    },
+    {
+      "title": "Nerf Baselines",
+      "path": "Projects/projet-recherche/Nerf Baselines.md",
+      "domain": "computer-vision",
+      "tags": [
+        "3d-reconstruction",
+        "robotics"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-12-04"
     }
   ],
   "areas": [
