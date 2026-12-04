@@ -1,0 +1,18 @@
+We're trying to predict if a patient has a heart disease based on variables (the blue ones).
+![[Pasted image 20261202140845.png]]
+
+First we have to decide which machine learning method would be the best.
+
+We could use Logistic Regression or K nearest neighbors, or support vector machines (SVM) or many others.
+![[Pasted image 20261202141301.png]]
+
+To decide which one to chose we can use cross-validation method which will allow us to compare different machine learning methods and anticipate on how well they will work in practise.
+
+We need to do two things with our date.
+
+Estimate the parameters for the machine learning methods (training the algorithm)
+![[Pasted image 20261202141738.png]]
+
+Then we need to evaluate how well the machine learning methods works (testing the algorithm).
+
+A good method would be to use 75% person for training and 25% of the data for the testing.
