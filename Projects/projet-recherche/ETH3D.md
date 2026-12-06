@@ -1,3 +1,10 @@
+---
+domain: computer-vision
+tags: [3d-reconstruction, robotics]
+date: 2026-12-06
+para: Projects
+project: projet-recherche
+---
 [ETH3D](https://www.eth3d.net/)
 [openaccess.thecvf.com/content\_cvpr\_2017/papers/Schops\_A\_Multi-View\_Stereo\_CVPR\_2017\_paper.pdf](https://openaccess.thecvf.com/content_cvpr_2017/papers/Schops_A_Multi-View_Stereo_CVPR_2017_paper.pdf)
 
@@ -17,3 +24,12 @@ ETH3D fournit les dataset d'entrainement contenant trois elements principaux pou
 3. Le scan laser : La forme reelle de la scene, mesuree au scanner Faro
 
 L'outil ETHD3D compare un nuage de points au scan laser pour en deduire la precision geometrique. Comme les caméras sont déjà alignées sur le scan, aucune étape de recalage n'est nécessaire. Notre démarche est donc la suivante : reconstruire chaque scène en 3D avec différentes méthodes de Gaussian Splatting à partir de ses photos, extraire de chaque reconstruction un nuage de points (rendu de cartes de profondeur puis fusion TSDF), et comparer ces nuages de points au scan laser, afin d'identifier la méthode la plus précise géométriquement sur ce dataset et avec notre matériel.
+
+## Links
+
+- [[Gaussian Splatting pipeline]]
+- [[Gaussian splatting methods]]
+- [[Gaussian splatting geometric accuracy coimparaison]]
+- [[Benchmark des méthodes de Gaussian Splatting - état d'avancement 27-11]]
+- [[Pipeline]]
+- [[Pose estimation]]

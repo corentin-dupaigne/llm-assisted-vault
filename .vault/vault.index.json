@@ -1186,6 +1186,18 @@
       "para": "Projects",
       "project": "projet-recherche",
       "date": "2026-12-04"
+    },
+    {
+      "title": "ETH3D",
+      "path": "Projects/projet-recherche/ETH3D.md",
+      "domain": "computer-vision",
+      "tags": [
+        "3d-reconstruction",
+        "robotics"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-12-06"
     }
   ],
   "areas": [
