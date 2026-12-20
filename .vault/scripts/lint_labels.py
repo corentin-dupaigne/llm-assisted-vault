@@ -6,7 +6,7 @@ filed note, so drift that is already in the vault stays until you fix it. This
 lists it so you can: rename the stragglers in the notes' frontmatter by hand,
 or add a line to `.vault/aliases.json` so future notes use the canonical form.
 
-    .venv/bin/python .vault/scripts/lint_labels.py
+    uv run --project .vault python .vault/scripts/lint_labels.py
 """
 
 from __future__ import annotations

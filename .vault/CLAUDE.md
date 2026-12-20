@@ -47,7 +47,7 @@ hidden `.vault/` directory so the vault stays clean and tool-portable.
 | `.vault/vault.index.json`     | The vault's source of truth (see schema below).           |
 | `.vault/unfileable.json`      | Content hashes of Inbox notes left unfileable (see below). |
 | `.vault/aliases.json`         | Canonical spellings for domains/tags (see Naming conventions). |
-| `.vault/requirements-dev.txt` | Runtime + test dependencies.                              |
+| `.vault/pyproject.toml`, `.vault/uv.lock` | Python deps (runtime + `dev` group), locked with uv. |
 | `.vault/.env`                 | Local `ANTHROPIC_API_KEY` (gitignored).                   |
 | `.github/workflows/process_inbox.yml` | Triggers the pipeline on push to `main`.          |
 
@@ -324,7 +324,7 @@ problem and is left to the prompt and the alias file. Drift already in filed
 notes is never rewritten; list it with the read-only lint:
 
 ```bash
-.venv/bin/python .vault/scripts/lint_labels.py
+uv run --project .vault python .vault/scripts/lint_labels.py
 ```
 
 ## Notes filed by hand
@@ -466,8 +466,8 @@ the time, and scores the result against where each note lives today
 prompt or the index format:
 
 ```bash
-.venv/bin/python .vault/scripts/eval.py --model claude-haiku-4-5 --rev my-notes
-.venv/bin/python .vault/scripts/eval.py --rescore .vault/benchmarks/<run>  # re-score, no API
+uv run --project .vault python .vault/scripts/eval.py --model claude-haiku-4-5 --rev my-notes
+uv run --project .vault python .vault/scripts/eval.py --rescore .vault/benchmarks/<run>  # re-score, no API
 ```
 
 Each run is written to `.vault/benchmarks/<date>-<model>/` (`cases.jsonl`: every
@@ -488,17 +488,16 @@ the real vault). API tests are skipped automatically when `ANTHROPIC_API_KEY` is
 unset; the git-step tests run regardless. Run from the repo root:
 
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r .vault/requirements-dev.txt
-.venv/bin/python -m pytest .vault/tests/ -v     # reads the key from .vault/.env
-.venv/bin/python -m pytest .vault/tests/ -v -s  # also stream the live decisions
+uv sync --project .vault                           # creates .vault/.venv from uv.lock
+uv run --project .vault python -m pytest .vault/tests/ -v     # reads the key from .vault/.env
+uv run --project .vault python -m pytest .vault/tests/ -v -s  # also stream the live decisions
 ```
 
 To inspect the notes the model actually produced, pin the throwaway vaults to a
 known (gitignored) directory instead of pytest's auto-cleaned temp dir:
 
 ```bash
-.venv/bin/python -m pytest .vault/tests/ -s --basetemp=.e2e-output
+uv run --project .vault python -m pytest .vault/tests/ -s --basetemp=.e2e-output
 find .e2e-output -path '*/vault/*' -name '*.md'   # browse the filed notes
 ```
 

@@ -21,8 +21,8 @@ absolute truth.
 
 Usage (from the repo root; reads the key from ``.vault/.env``)::
 
-    .venv/bin/python .vault/scripts/eval.py --model claude-haiku-4-5
-    .venv/bin/python .vault/scripts/eval.py --model claude-sonnet-4-6 --rev my-notes --limit 10
+    uv run --project .vault python .vault/scripts/eval.py --model claude-haiku-4-5
+    uv run --project .vault python .vault/scripts/eval.py --model claude-sonnet-4-6 --rev my-notes --limit 10
 
 Results land in ``.vault/benchmarks/<date>-<model>/`` — tracked, so runs are
 kept in the repo (see ``.vault/benchmarks/README.md``):

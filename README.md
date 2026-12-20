@@ -86,12 +86,12 @@ That is all that is required for the automation to run on every push.
 
 ### 2. (Optional) Local development
 
-To run the pipeline or tests locally, create a virtualenv and provide the key via
+To run the pipeline or tests locally, install [uv](https://docs.astral.sh/uv/), sync
+the locked environment and provide the key via
 `.vault/.env`:
 
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r .vault/requirements-dev.txt
+uv sync --project .vault                           # creates .vault/.venv from uv.lock
 echo 'ANTHROPIC_API_KEY=sk-ant-...' > .vault/.env   # gitignored, never committed
 ```
 
@@ -181,7 +181,7 @@ An end-to-end suite lives in `.vault/tests/`. API tests hit the real Claude API
 local repo and always run.
 
 ```bash
-.venv/bin/python -m pytest .vault/tests/ -v
+uv run --project .vault python -m pytest .vault/tests/ -v
 ```
 
 See the [Tests section of `.vault/CLAUDE.md`](.vault/CLAUDE.md#tests) for inspecting
