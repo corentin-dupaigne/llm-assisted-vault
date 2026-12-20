@@ -14,11 +14,14 @@ Invariants (see CLAUDE.md):
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
@@ -136,12 +139,24 @@ ALLOWED_PARA_ROOTS = {"Projects", "Areas", "Resources", "Archive"}
 
 # --- Index helpers -----------------------------------------------------------
 
+# Every file the current run wrote or deleted. The commit stages exactly these,
+# so unrelated changes in the working tree (e.g. `.obsidian/`) are never swept
+# into a `chore(llm):` commit.
+_TOUCHED: set[Path] = set()
+
+
+def touch(path: Path) -> None:
+    """Record that the run wrote or deleted ``path``."""
+    _TOUCHED.add(Path(path))
+
+
 def load_index() -> dict:
     with INDEX_PATH.open(encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def save_index(index: dict) -> None:
+    touch(INDEX_PATH)
     with INDEX_PATH.open("w", encoding="utf-8") as fh:
         json.dump(index, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
@@ -159,6 +174,7 @@ def load_unfileable_state() -> dict:
 
 
 def save_unfileable_state(state: dict) -> None:
+    touch(UNFILEABLE_STATE_PATH)
     with UNFILEABLE_STATE_PATH.open("w", encoding="utf-8") as fh:
         json.dump(state, fh, indent=2, ensure_ascii=False, sort_keys=True)
         fh.write("\n")
@@ -1047,6 +1063,8 @@ def apply_filed(md_file: Path, decision: dict, index: dict,
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(body, encoding="utf-8")
     md_file.unlink()  # remove from Inbox only — the source we just relocated
+    touch(dest)
+    touch(md_file)
 
     rel_dest = dest.relative_to(REPO_ROOT).as_posix()
 
@@ -1137,6 +1155,7 @@ def apply_in_place(path: Path, decision: dict, index: dict,
     if links and not _LINKS_HEADING_RE.search(body):
         body = body.rstrip("\n") + "\n" + build_links_section(links)
     path.write_text(frontmatter + body, encoding="utf-8")
+    touch(path)
 
     outcome = {"status": "enriched", "filename": rel}
     model_place = (decision.get("para"), decision.get("project") or None,
@@ -1291,6 +1310,7 @@ def create_mocs(index: dict, created: str) -> list[dict]:
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render_moc(domain, created), encoding="utf-8")
+        touch(path)
         index.setdefault("generated_mocs", []).append(domain)
         rel = path.relative_to(REPO_ROOT).as_posix()
         print(f"  ✓ Created MOC {rel} ({count} {domain} notes)")
@@ -1327,15 +1347,32 @@ def build_commit_message(outcomes: list[dict]) -> str:
 
 # --- Git ---------------------------------------------------------------------
 
-def commit_and_push(repo: git.Repo, message: str) -> bool:
+def stageable(repo: git.Repo, paths) -> list[str]:
+    """``paths`` as repo-relative POSIX strings, keeping only those git can
+    stage: files that exist, or deletions of files git tracks. A note created
+    and filed within one local run was never tracked, so its Inbox path is
+    neither."""
+    root = Path(repo.working_tree_dir or ".").resolve()
+    rels = sorted({Path(p).resolve().relative_to(root).as_posix() for p in paths})
+    missing = [rel for rel in rels if not (root / rel).exists()]
+    tracked = set(repo.git.ls_files("--", *missing).splitlines()) if missing else set()
+    return [rel for rel in rels if (root / rel).exists() or rel in tracked]
+
+
+def commit_and_push(repo: git.Repo, message: str, paths) -> bool:
     """Commit the run and push it. Returns ``False`` if the push never landed.
+
+    Only ``paths`` (the files the run wrote or deleted) are staged; anything
+    else changed in the working tree stays out of the commit.
 
     A push is typically rejected because the user pushed while the run was in
     progress; the run's commit is then rebased onto the new remote head and
     pushed once more. If that fails too, the caller must fail the job — a green
     run whose work never reached the remote would be silently lost.
     """
-    repo.git.add(A=True)
+    rels = stageable(repo, paths)
+    if rels:
+        repo.git.add("-A", "--", *rels)
     if not repo.git.diff("--cached", "--name-only").strip():
         print("No changes to commit.")
         return True
@@ -1430,8 +1467,53 @@ def process_notes(client: Anthropic, system_prompt: str,
     return outcomes
 
 
-def main(commit: bool = True) -> int:
+# Module paths that point into the vault; a dry run points them at a copy.
+_VAULT_PATH_NAMES = ("REPO_ROOT", "INBOX_DIR", "PROJECTS_DIR", "AREAS_DIR", "ATLAS_DIR",
+                     "MOC_TEMPLATE_PATH", "INDEX_PATH", "UNFILEABLE_STATE_PATH")
+# What a dry run copies: everything the pipeline reads or writes.
+_DRY_RUN_DIRS = ("Inbox", "Projects", "Areas", "Resources", "Archive", "Atlas", "Templates")
+
+
+def dry_run() -> int:
+    """Run the whole pipeline against a throwaway copy of the vault.
+
+    The model is called as usual, so the decisions are real, but every write
+    lands in the copy, which is deleted afterwards: the vault, its index and
+    its state files are left exactly as they were, and nothing is committed.
+    Prints the commit message the run would have made.
+    """
+    g = globals()
+    saved = {name: g[name] for name in _VAULT_PATH_NAMES}
+    with tempfile.TemporaryDirectory(prefix="vault-dry-run-") as tmp:
+        root = Path(tmp)
+        for name in _DRY_RUN_DIRS:
+            if (REPO_ROOT / name).is_dir():
+                shutil.copytree(REPO_ROOT / name, root / name)
+        for state in (INDEX_PATH, UNFILEABLE_STATE_PATH):
+            if state.is_file():
+                shutil.copy(state, root / state.name)
+        g.update({
+            "REPO_ROOT": root,
+            "INBOX_DIR": root / "Inbox",
+            "PROJECTS_DIR": root / "Projects",
+            "AREAS_DIR": root / "Areas",
+            "ATLAS_DIR": root / "Atlas",
+            "MOC_TEMPLATE_PATH": root / "Templates" / "moc.md",
+            "INDEX_PATH": root / INDEX_PATH.name,
+            "UNFILEABLE_STATE_PATH": root / UNFILEABLE_STATE_PATH.name,
+        })
+        try:
+            print("Dry run: working on a temporary copy; the vault is not modified.")
+            return main(commit=False, report=True)
+        finally:
+            g.update(saved)
+
+
+def main(commit: bool = True, report: bool = False) -> int:
+    """Run the pipeline. ``commit=False`` leaves the changes in the working
+    tree; ``report`` prints the commit message the run makes (or would make)."""
     processing_date = date.today().isoformat()
+    _TOUCHED.clear()
 
     # Step 0 — Verify the index against the vault, every push. Sync the active
     # projects from the Projects/ folder and reconcile every filed note's entry
@@ -1478,11 +1560,15 @@ def main(commit: bool = True) -> int:
     # Step 3 — Commit and push the whole run as one record. When nothing was
     # filed, only the index correction (if any) is recorded; commit_and_push is a
     # no-op when the tree is clean, so a fully in-sync vault pushes nothing.
+    message = (build_commit_message(outcomes) if outcomes
+               else "chore(llm): reconcile vault index")
+    if report:
+        print("\nCommit message:" if _TOUCHED else "\nNothing would be committed.")
+        if _TOUCHED:
+            print(message)
     if commit:
         repo = git.Repo(REPO_ROOT)
-        message = (build_commit_message(outcomes) if outcomes
-                   else "chore(llm): reconcile vault index")
-        if not commit_and_push(repo, message):
+        if not commit_and_push(repo, message, _TOUCHED):
             return 1
 
     # Fail the job (after committing what did succeed) when a note hit an API
@@ -1492,5 +1578,18 @@ def main(commit: bool = True) -> int:
     return 0
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--no-commit", action="store_true",
+                      help="file the notes but do not commit or push")
+    mode.add_argument("--dry-run", action="store_true",
+                      help="classify and report on a temporary copy; write nothing")
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    args = parse_args()
+    if args.dry_run:
+        sys.exit(dry_run())
+    sys.exit(main(commit=not args.no_commit, report=args.no_commit))

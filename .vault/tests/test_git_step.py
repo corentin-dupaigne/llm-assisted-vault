@@ -42,7 +42,7 @@ def test_commit_and_push_publishes_move_to_remote(git_vault):
     message = gv.module.build_commit_message([
         {"status": "filed", "filename": "idea.md", "target_path": "Resources/idea.md"}
     ])
-    gv.module.commit_and_push(gv.repo, message)
+    gv.module.commit_and_push(gv.repo, message, [dest, note])
 
     files = gv.remote_files()
     assert "Resources/idea.md" in files, "filed note did not reach the remote"
@@ -55,7 +55,7 @@ def test_commit_and_push_is_noop_when_nothing_changed(git_vault):
     gv = git_vault
     before = gv.remote_head_sha()
 
-    gv.module.commit_and_push(gv.repo, "chore(llm): should not be committed")
+    gv.module.commit_and_push(gv.repo, "chore(llm): should not be committed", [])
 
     assert gv.remote_head_sha() == before, "an empty run must not push a commit"
 

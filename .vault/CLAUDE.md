@@ -402,6 +402,22 @@ All automated commits use the prefix **`chore(llm):`**.
   the remote with `git pull --rebase` and pushed again. If that fails too,
   the job exits 1 instead of reporting a green run whose work was lost.
 
+## Run modes
+
+```bash
+uv run --project .vault python .vault/scripts/process_inbox.py              # CI: file, commit, push
+uv run --project .vault python .vault/scripts/process_inbox.py --no-commit  # file, leave changes unstaged
+uv run --project .vault python .vault/scripts/process_inbox.py --dry-run    # report only, write nothing
+```
+
+- A commit stages **only the files the run wrote or deleted** (filed notes,
+  their Inbox sources, enriched notes, new MOCs, the index and the unfileable
+  state), never `git add -A`, so other changes in the working tree stay out of
+  `chore(llm):` commits.
+- `--dry-run` runs the whole pipeline, model calls included, against a
+  temporary copy of the vault and prints the commit message it would make. The
+  vault, its index and its state files are left exactly as they were.
+
 ## Languages
 
 Notes may be written in **French or English**; the LLM handles both. Domains and

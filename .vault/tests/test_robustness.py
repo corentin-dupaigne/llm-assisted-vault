@@ -192,8 +192,9 @@ def test_rejected_push_is_rebased_and_retried(git_vault, tmp_path):
     other.git.commit("-m", "add notes")
     other.git.push()
 
-    (gv.root / "Resources" / "idea.md").write_text("Idea.\n", encoding="utf-8")
-    assert gv.module.commit_and_push(gv.repo, "chore(llm): organize idea") is True
+    idea = gv.root / "Resources" / "idea.md"
+    idea.write_text("Idea.\n", encoding="utf-8")
+    assert gv.module.commit_and_push(gv.repo, "chore(llm): organize idea", [idea]) is True
 
     files = gv.remote_files()
     assert "Resources/idea.md" in files and "Inbox/new.md" in files
@@ -202,9 +203,10 @@ def test_rejected_push_is_rebased_and_retried(git_vault, tmp_path):
 def test_unreachable_remote_reports_failure(git_vault, tmp_path):
     gv = git_vault
     gv.repo.git.remote("set-url", "origin", str(tmp_path / "missing.git"))
-    (gv.root / "Resources" / "idea.md").write_text("Idea.\n", encoding="utf-8")
+    idea = gv.root / "Resources" / "idea.md"
+    idea.write_text("Idea.\n", encoding="utf-8")
 
-    assert gv.module.commit_and_push(gv.repo, "chore(llm): organize idea") is False
+    assert gv.module.commit_and_push(gv.repo, "chore(llm): organize idea", [idea]) is False
 
 
 # --- Model output shapes -----------------------------------------------------------
