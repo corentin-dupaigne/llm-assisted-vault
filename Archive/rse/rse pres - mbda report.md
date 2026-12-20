@@ -2,8 +2,8 @@
 domain: sustainability
 tags: [performance]
 date: 2026-10-03
-para: Projects
-project: rse
+para: Archive
+project: null
 ---
 https://www.mbda-systems.com/sites/mbda/files/2026-07/mbda-sustainability-report-2025-2026.pdf
 

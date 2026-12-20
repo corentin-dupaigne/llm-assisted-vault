@@ -2,8 +2,8 @@
 domain: sustainability
 tags: [web-design, accessibility]
 date: 2026-10-03
-para: Projects
-project: rse
+para: Archive
+project: null
 ---
 https://alliancegreenit.org/
 

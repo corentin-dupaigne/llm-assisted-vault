@@ -2,8 +2,8 @@
 domain: sustainability
 tags: []
 date: 2026-10-22
-para: Projects
-project: rse
+para: Archive
+project: null
 ---
 # Version longue
 

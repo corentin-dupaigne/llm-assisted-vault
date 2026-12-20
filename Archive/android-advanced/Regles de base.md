@@ -2,8 +2,8 @@
 domain: board-games
 tags: [game-rules]
 date: 2026-10-03
-para: Projects
-project: android-advanced
+para: Archive
+project: null
 ---
 # King of Tokyo – Dark Edition : Règles du jeu
 
