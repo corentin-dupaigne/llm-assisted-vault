@@ -351,11 +351,29 @@ after `normalize_decision`), never on a note's own frontmatter:
 
 Semantic drift (a new `algorithms` domain next to `leetcode`) is not a spelling
 problem and is left to the prompt and the alias file. Drift already in filed
-notes is never rewritten; list it with the read-only lint:
+notes is never rewritten; list it with the read-only lint (*Convention report*).
+
+## Convention report
+
+`.vault/scripts/vault_lint.py` reads the filed notes and the templates and
+reports what breaks the conventions; it never changes a file and makes no API
+call. CI runs it as a report: its findings show in the `checks` job log but
+never block filing.
 
 ```bash
-uv run --project .vault python .vault/scripts/lint_labels.py
+uv run --project .vault python .vault/scripts/vault_lint.py   # exits 1 if it reports anything
 ```
+
+| Section | What it reports |
+|---|---|
+| `schema` | Missing mandatory fields, an unknown `para` |
+| `placement` | `para`/`project`/`area` that disagree with the folder |
+| `structure` | A second frontmatter block; a `## key: value` heading leaked from frontmatter |
+| `labels` | Near-duplicate spellings, a domain also used as a tag, labels not in lowercase-hyphen form |
+| `templates` | Fixed template frontmatter that would break the schema (a tag that is a domain, both `date` and `created`); MOC templates are skipped |
+| `titles` | Generic filenames (`Untitled`, `notes`, `overview`, ...) |
+
+Notes with `llm: skip` are only checked for title and structure.
 
 ## Notes filed by hand
 

@@ -57,6 +57,11 @@ jobs:
         working-directory: .vault
         run: uv run --no-sync mypy
 
+      # A report on the notes' conventions: visible in the log, never blocking.
+      - name: Convention report
+        continue-on-error: true
+        run: uv run --project .vault --no-sync python .vault/scripts/vault_lint.py
+
   process-inbox:
     needs: checks
     runs-on: ubuntu-latest
