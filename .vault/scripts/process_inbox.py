@@ -351,8 +351,8 @@ def _parse_frontmatter_lenient(inner: str) -> tuple[list[str], dict]:
         keys.append(key)
         if raw == "":
             items, j = [], i + 1
-            while j < len(lines) and _FM_LIST_ITEM_RE.match(lines[j]):
-                items.append(_unquote(_FM_LIST_ITEM_RE.match(lines[j]).group(1)))
+            while j < len(lines) and (item := _FM_LIST_ITEM_RE.match(lines[j])):
+                items.append(_unquote(item.group(1)))
                 j += 1
             if items:
                 values[key] = items
@@ -436,10 +436,10 @@ def resolve_wikilinks(raw_links: list[str], index: dict) -> list[str]:
         path = note.get("path")
         if not path:
             continue
-        stem = Path(path).stem
-        by_stem.add(stem)
+        basename = Path(path).stem
+        by_stem.add(basename)
         if note.get("title"):
-            by_title[note["title"]] = stem
+            by_title[note["title"]] = basename
 
     resolved: list[str] = []
     seen: set[str] = set()
@@ -976,7 +976,7 @@ def apply_filed(md_file: Path, decision: dict, index: dict,
     fails a safety check (in which case the note is left in the Inbox and the
     index is untouched).
     """
-    domain = decision.get("domain")
+    domain = str(decision.get("domain") or "")
     para = decision.get("para")
     target_path = decision.get("target_path")
 

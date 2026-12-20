@@ -78,7 +78,7 @@ def test_crlf_note_keeps_a_single_frontmatter_block(vault):
 
 def test_bom_note_frontmatter_is_detected(vault):
     note = vault.drop_note("TCP.md", "")
-    note.write_bytes("﻿---\ndomain: transport\n---\nBody.\n".encode("utf-8"))
+    note.write_bytes("﻿---\ndomain: transport\n---\nBody.\n".encode())
 
     index = vault.read_index()
     vault.module.apply_filed(note, dict(RESOURCE_DECISION), index, "2026-10-03")
