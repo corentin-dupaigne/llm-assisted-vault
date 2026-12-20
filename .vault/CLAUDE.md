@@ -48,6 +48,7 @@ hidden `.vault/` directory so the vault stays clean and tool-portable.
 | `.vault/tests/`               | End-to-end test suite (see Tests below).                  |
 | `.vault/vault.index.json`     | The vault's source of truth (see schema below).           |
 | `.vault/unfileable.json`      | Content hashes of Inbox notes left unfileable (see below). |
+| `.vault/schema/frontmatter.schema.json` | The frontmatter schema, read by the pipeline and the lint. |
 | `.vault/aliases.json`         | Canonical spellings for domains/tags (see Naming conventions). |
 | `.vault/pyproject.toml`, `.vault/uv.lock` | Python deps (runtime + `dev` group), locked with uv. |
 | `.vault/.env`                 | Local `ANTHROPIC_API_KEY` (gitignored).                   |
@@ -245,6 +246,15 @@ project: <project name or null>
 
 A note filed into an area subfolder also gets `area: <area name>`; no other
 note carries the field.
+
+The schema is defined once, in `.vault/schema/frontmatter.schema.json` (JSON
+Schema): the mandatory fields, the PARA roots, the label format. The pipeline
+(`MANDATORY_FIELDS`, `ALLOWED_PARA_ROOTS`, the `file_note` tool's `para` enum,
+`LABEL_RE`) and the lint read it from there; change it there only.
+
+**One date field.** `date` is the processing date, unless the note already
+carries `created` (as templated notes do): then `date` takes that value, so the
+two never disagree. `created` itself is kept verbatim.
 
 ### Reading notes
 

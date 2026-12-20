@@ -60,6 +60,10 @@ UNFILEABLE_STATE_PATH = VAULT_DIR / "unfileable.json"
 SYSTEM_PROMPT_PATH = VAULT_DIR / "prompts" / "system.md"
 # Optional `{"variant": "canonical"}` map applied to the model's domain and tags.
 ALIASES_PATH = VAULT_DIR / "aliases.json"
+# The frontmatter schema: the one definition of the mandatory fields, the PARA
+# roots and the label format, shared with the lint.
+SCHEMA_PATH = VAULT_DIR / "schema" / "frontmatter.schema.json"
+SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 # Overridable for experiments (e.g. `VAULT_MODEL=claude-haiku-4-5`); see
 # `.vault/scripts/eval.py` to measure a model against the vault history first.
@@ -97,7 +101,7 @@ CLASSIFY_TOOL = {
                 "items": {"type": "string"},
                 "description": "Secondary subjects, lowercase hyphen-separated.",
             },
-            "para": {"type": "string", "enum": ["Projects", "Areas", "Resources", "Archive"]},
+            "para": {"type": "string", "enum": SCHEMA["properties"]["para"]["enum"]},
             "project": {
                 "type": ["string", "null"],
                 "description": "Project name when para is 'Projects', otherwise null.",
@@ -136,7 +140,7 @@ def forces_tool_call(model: str) -> bool:
 
 # Destinations the LLM is allowed to file into. Atlas/Templates/Attachments and
 # Inbox itself are deliberately excluded — filing there is forbidden.
-ALLOWED_PARA_ROOTS = {"Projects", "Areas", "Resources", "Archive"}
+ALLOWED_PARA_ROOTS: set[str] = set(SCHEMA["properties"]["para"]["enum"])
 
 
 # --- Index helpers -----------------------------------------------------------
@@ -288,7 +292,11 @@ def title_to_filename(title: str) -> str:
 
 # The metadata every filed note must carry. Order is the canonical layout used
 # when a field has to be added; existing fields keep their own position.
-MANDATORY_FIELDS = ("domain", "tags", "date", "para", "project")
+MANDATORY_FIELDS: tuple[str, ...] = tuple(SCHEMA["required"])
+# A note's own creation-date field, used for `date` when present.
+DATE_FROM_FIELD: str = SCHEMA["x-vault"]["date_from"]
+# The domain/tag format: lowercase, hyphen-separated.
+LABEL_RE = re.compile(SCHEMA["properties"]["domain"]["pattern"])
 
 # A leading YAML frontmatter block, and a `key:` line within one.
 _FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n?", re.DOTALL)
@@ -411,8 +419,6 @@ def merge_frontmatter(original: str, *, domain: str, tags: list[str], date: str,
     authoritative mandatory values (existing wins) for the index.
     """
     inner, body = split_frontmatter(original)
-    computed = {"domain": domain, "tags": tags, "date": date,
-                "para": para, "project": project}
 
     if inner:
         existing_keys, existing_values = parse_frontmatter(inner)
@@ -420,6 +426,10 @@ def merge_frontmatter(original: str, *, domain: str, tags: list[str], date: str,
     else:
         existing_keys, existing_values = [], {}
         lines = []
+    # One date: a note that brings its own creation date keeps it as `date`.
+    date = str(existing_values.get(DATE_FROM_FIELD) or date)
+    computed = {"domain": domain, "tags": tags, "date": date,
+                "para": para, "project": project}
 
     for key in MANDATORY_FIELDS:
         if key not in existing_keys:
@@ -548,7 +558,8 @@ def entry_from_file(rel_path: str, path: Path, existing: dict | None) -> dict:
         "tags": tags,
         "para": para,
         "project": project,
-        "date": values.get("date") or (existing or {}).get("date"),
+        "date": (values.get("date") or values.get(DATE_FROM_FIELD)
+                 or (existing or {}).get("date")),
     }
     if area:  # only for notes in an area subfolder, so older entries don't churn
         entry["area"] = area
