@@ -85,7 +85,14 @@
     "algo",
     "trees",
     "bst",
-    "tries"
+    "tries",
+    "machine-learning",
+    "computer-vision",
+    "gaussian-splatting",
+    "benchmark",
+    "rapport",
+    "eth3d",
+    "roadmapweek-1"
   ],
   "notes": [
     {
@@ -946,18 +953,6 @@
       "date": "2026-11-25"
     },
     {
-      "title": "Untitled",
-      "path": "Resources/Untitled.md",
-      "domain": "leetcode",
-      "tags": [
-        "roadmap",
-        "entretiens"
-      ],
-      "para": "Resources",
-      "project": null,
-      "date": "2026-11-25"
-    },
-    {
       "title": "Section exam protocol",
       "path": "Projects/Roadmap Stage/Section exam protocol.md",
       "domain": "leetcode",
@@ -1210,6 +1205,191 @@
       "para": "Projects",
       "project": "projet-recherche",
       "date": "2026-12-14"
+    },
+    {
+      "title": "Anki cards - week 1",
+      "path": "Projects/Roadmap Stage/Anki cards - week 1.md",
+      "domain": "networking",
+      "tags": [
+        "dns",
+        "flashcards",
+        "roadmapweek-1"
+      ],
+      "para": "Projects",
+      "project": "Roadmap Stage",
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Roadmap préparation entretiens",
+      "path": "Resources/Roadmap préparation entretiens.md",
+      "domain": "leetcode",
+      "tags": [
+        "roadmap",
+        "entretiens"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-11-25"
+    },
+    {
+      "title": "Coppenhagen trip",
+      "path": "Resources/Coppenhagen trip.md",
+      "domain": "travel",
+      "tags": [
+        "tourism"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Geometry benchmark Gaussian Splatting",
+      "path": "Projects/projet-recherche/Geometry benchmark Gaussian Splatting.md",
+      "domain": "computer-vision",
+      "tags": [
+        "3d-reconstruction",
+        "robotics"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Logistic Regression",
+      "path": "Resources/Logistic Regression.md",
+      "domain": "mathematics",
+      "tags": [
+        "statistics",
+        "probability",
+        "machine-learning"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Machine Learning - Les types d'aprentissages",
+      "path": "Resources/Machine Learning - Les types d'aprentissages.md",
+      "domain": "machine-learning",
+      "tags": [
+        "statistics"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Machine Learning - solutions a l'overfitting",
+      "path": "Resources/Machine Learning - solutions a l'overfitting.md",
+      "domain": "machine-learning",
+      "tags": [],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Machine learning k nearest neighbour",
+      "path": "Resources/Machine learning k nearest neighbour.md",
+      "domain": "machine-learning",
+      "tags": [
+        "statistics",
+        "computer-vision"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Rapport — Benchmark des méthodes de Gaussian Splatting",
+      "path": "Projects/projet-recherche/Rapport — Benchmark des méthodes de Gaussian Splatting.md",
+      "domain": "computer-vision",
+      "tags": [
+        "gaussian-splatting",
+        "benchmark",
+        "rapport",
+        "eth3d"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-11-27"
+    },
+    {
+      "title": "Revision MLOPS",
+      "path": "Resources/Revision MLOPS.md",
+      "domain": "machine-learning",
+      "tags": [
+        "devops",
+        "storage"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Roadmap — Benchmark Gaussian Splatting",
+      "path": "Projects/projet-recherche/Roadmap — Benchmark Gaussian Splatting.md",
+      "domain": "computer-vision",
+      "tags": [
+        "gaussian-splatting",
+        "benchmark",
+        "roadmap"
+      ],
+      "para": "Projects",
+      "project": "projet-recherche",
+      "date": "2026-11-27"
+    },
+    {
+      "title": "STRIDE",
+      "path": "Resources/STRIDE.md",
+      "domain": "mobile-security",
+      "tags": [
+        "security",
+        "mobile",
+        "tls"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Tiny csi - Roadmap",
+      "path": "Resources/Tiny csi - Roadmap.md",
+      "domain": "kubernetes",
+      "tags": [
+        "storage",
+        "devops",
+        "golang",
+        "containerization",
+        "networking"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Untitled",
+      "path": "Resources/Untitled.md",
+      "domain": "mobile-security",
+      "tags": [
+        "security",
+        "mobile"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
+    },
+    {
+      "title": "ignore",
+      "path": "Resources/ignore.md",
+      "domain": "mobile-security",
+      "tags": [
+        "security",
+        "mobile",
+        "tls"
+      ],
+      "para": "Resources",
+      "project": null,
+      "date": "2026-12-20"
     }
   ],
   "areas": [
@@ -1218,6 +1398,8 @@
   "generated_mocs": [
     "computer-vision",
     "cpp",
-    "networking"
+    "networking",
+    "machine-learning",
+    "mobile-security"
   ]
 }

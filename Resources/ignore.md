@@ -1,3 +1,10 @@
+---
+domain: mobile-security
+tags: [security, mobile, tls]
+date: 2026-12-20
+para: Resources
+project: null
+---
 # Threat model, step 3: threats
 
 **TLP:AMBER.** Part of the audit dossier. Not committed: handed over to the teaching staff and the group only inside the encrypted archive of #55.
@@ -16,17 +23,16 @@ IDs follow the [MDN threat modeling guide](https://developer.mozilla.org/en-US/d
 
 STRIDE per element over the Level 1 diagram. Each kind of element is checked against the categories that apply to it:
 
-| Element                | Categories                                                                                  |
+| Element | Categories |
 | ---------------------- | ------------------------------------------------------------------------------------------- |
-| External entity (S)    | Spoofing, Repudiation                                                                       |
-| Process (C1 to C8)     | All six                                                                                     |
+| External entity (S) | Spoofing, Repudiation |
+| Process (C1 to C8) | All six |
 | Data store (C9 to C14) | Tampering, Information disclosure, Denial of service (no store is a log, so no Repudiation) |
-| Data flow (F)          | Tampering, Information disclosure, Denial of service                                        |
+| Data flow (F) | Tampering, Information disclosure, Denial of service |
 
 Severity is a first estimate from the assets at stake, for ordering the work of step 4: **High** for impersonation or loss of A1, A2 or A5; **Medium** for a limited or indirect effect; **Low** when it needs a trusted dependency to fail or harms availability only.
 
 ## Identified threats
-
 
 ### Key custody and identity
 
@@ -168,47 +174,53 @@ Flows that cross a trust boundary come first, since that is where an attacker en
 Notes, for the categories checked with no threat:
 
 1. F1 Tampering: Touch input is the user's own; someone else at the screen is the unlocked device spoofing.
-2. F1 Denial of service: Local input; nothing to exhaust.
-3. F2 Tampering: Biometric matching is done by iOS (E1); spoofing it is covered.
-4. F2 Information disclosure: Biometric data never reaches the app (E1).
-5. F4 Tampering: Inside iOS between the process and the enclave (E1, AS1).
-6. F4 Information disclosure: Carries a digest and a signature, both public once used.
-7. F6 Information disclosure: Cards are public by design; only people present see who scans whom.
-8. F6 Denial of service: The user scans again.
-9. F16 Denial of service: One-off and out of band.
-10. F17 Information disclosure: The fingerprint is public by design.
-11. S3 Repudiation: The operator is a group member, and a certificate change is visible to everyone because clients stop connecting (see Pin out of date).
-12. C2 Repudiation: Scanning is a local action the user starts; there is nothing to deny.
-13. C2 Information disclosure: C2 handles public keys only; a card is public by design.
-14. C2 Elevation of privilege: Decoding runs in memory-safe Dart; a crash and a bad key are covered as denial of service and tampering.
-15. C3 Repudiation: Every registry action is authenticated with the signing key; any record would be the registry's.
-16. C4 Repudiation: Frames carry no authorship; who wrote a message is C5's signature.
-17. C7 Tampering: The key cannot be modified, only replaced, which is tampering with the Keychain or a lost identity.
-18. C7 Information disclosure: The private key never leaves the enclave by design (AS1); a flaw that breaks this is the enclave elevation of privilege.
-19. C13 Denial of service: The key is loaded once at start; a missing or replaced key is tampering with it.
-20. C14 Information disclosure: The fingerprint is public by design.
-21. F3 Denial of service: Both ends in the same process; the plugin or enclave failing is the signing key unavailable.
-22. F7 Information disclosure: A scanned card is public by design.
-23. F8 Information disclosure: The user's own card is public by design.
-24. F8 Denial of service: Both ends in the same process; covered by crafted input crashing the app.
-25. F10 Denial of service: Both ends in the same process.
-26. F11 Information disclosure: The fingerprint is public by design.
-27. F15 Denial of service: Read once at start; a failure is tampering with the key.
-28. F18 Denial of service: Both ends in the same process.
-29. F20 Denial of service: Both ends in the same process; the listener flood is upstream.
-30. F22 Denial of service: Both ends in the same process.
-31. F23 Information disclosure: Contact public keys, public by design.
-32. F23 Denial of service: Both ends in the same process.
-33. F24 Information disclosure: Contact public keys, public by design.
-34. F24 Denial of service: Both ends in the same process.
+1. F1 Denial of service: Local input; nothing to exhaust.
+1. F2 Tampering: Biometric matching is done by iOS (E1); spoofing it is covered.
+1. F2 Information disclosure: Biometric data never reaches the app (E1).
+1. F4 Tampering: Inside iOS between the process and the enclave (E1, AS1).
+1. F4 Information disclosure: Carries a digest and a signature, both public once used.
+1. F6 Information disclosure: Cards are public by design; only people present see who scans whom.
+1. F6 Denial of service: The user scans again.
+1. F16 Denial of service: One-off and out of band.
+1. F17 Information disclosure: The fingerprint is public by design.
+1. S3 Repudiation: The operator is a group member, and a certificate change is visible to everyone because clients stop connecting (see Pin out of date).
+1. C2 Repudiation: Scanning is a local action the user starts; there is nothing to deny.
+1. C2 Information disclosure: C2 handles public keys only; a card is public by design.
+1. C2 Elevation of privilege: Decoding runs in memory-safe Dart; a crash and a bad key are covered as denial of service and tampering.
+1. C3 Repudiation: Every registry action is authenticated with the signing key; any record would be the registry's.
+1. C4 Repudiation: Frames carry no authorship; who wrote a message is C5's signature.
+1. C7 Tampering: The key cannot be modified, only replaced, which is tampering with the Keychain or a lost identity.
+1. C7 Information disclosure: The private key never leaves the enclave by design (AS1); a flaw that breaks this is the enclave elevation of privilege.
+1. C13 Denial of service: The key is loaded once at start; a missing or replaced key is tampering with it.
+1. C14 Information disclosure: The fingerprint is public by design.
+1. F3 Denial of service: Both ends in the same process; the plugin or enclave failing is the signing key unavailable.
+1. F7 Information disclosure: A scanned card is public by design.
+1. F8 Information disclosure: The user's own card is public by design.
+1. F8 Denial of service: Both ends in the same process; covered by crafted input crashing the app.
+1. F10 Denial of service: Both ends in the same process.
+1. F11 Information disclosure: The fingerprint is public by design.
+1. F15 Denial of service: Read once at start; a failure is tampering with the key.
+1. F18 Denial of service: Both ends in the same process.
+1. F20 Denial of service: Both ends in the same process; the listener flood is upstream.
+1. F22 Denial of service: Both ends in the same process.
+1. F23 Information disclosure: Contact public keys, public by design.
+1. F23 Denial of service: Both ends in the same process.
+1. F24 Information disclosure: Contact public keys, public by design.
+1. F24 Denial of service: Both ends in the same process.
 
 ## Required by #140
 
-| Requirement of the issue                                                                                | Threats           |
+| Requirement of the issue | Threats |
 | ------------------------------------------------------------------------------------------------------- | ----------------- |
-| Spoofing of an identity                                                                                 | T1, T11, T23, T34 |
-| Tampering with messages, acks and address blobs                                                         | T28, T35, T42     |
-| Elevation of privilege through the software identity fallback, and whether it can be reached at runtime | T5                |
-| Identity key lifecycle: a lost device                                                                   | T11, T12          |
-| Identity key lifecycle: a rotated key                                                                   | T13               |
-| Identity key lifecycle: a retired identity                                                              | T14               |
+| Spoofing of an identity | T1, T11, T23, T34 |
+| Tampering with messages, acks and address blobs | T28, T35, T42 |
+| Elevation of privilege through the software identity fallback, and whether it can be reached at runtime | T5 |
+| Identity key lifecycle: a lost device | T11, T12 |
+| Identity key lifecycle: a rotated key | T13 |
+| Identity key lifecycle: a retired identity | T14 |
+
+## Links
+
+- [[STRIDE]]
+- [[MASVS Coverage Matrix]]
+- [[Security Context]]

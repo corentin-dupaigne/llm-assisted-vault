@@ -3,13 +3,16 @@ title: Roadmap — Benchmark Gaussian Splatting
 projet: AI Reco. of Medical Rooms
 tags: [gaussian-splatting, benchmark, roadmap]
 date: 2026-11-27
+domain: computer-vision
+para: Projects
+project: projet-recherche
 ---
-
 # Roadmap — Benchmark Gaussian Splatting
 
 Lié à : [[Rapport benchmark Gaussian Splatting]]
 
 > [!info] Où on en est (27/11)
+>
 > - ✅ Environnement (WSL2 + NerfBaselines + conda) opérationnel
 > - ✅ 3 scènes ETH3D préparées (×4, split 1/8)
 > - ✅ 3DGS sur office : métriques visuelles + géométrie
@@ -26,9 +29,10 @@ flowchart LR
     P6 --> P7[7. Livrable final]
 ```
 
----
+______________________________________________________________________
 
 ## Phase 1 — Récupérer et vérifier les résultats de la nuit
+
 *Prérequis : accès au PC de bureau*
 
 - [ ] Ouvrir le tableau récapitulatif (méthode × scène × statut)
@@ -38,6 +42,7 @@ flowchart LR
 - [ ] Mettre à jour `CONTEXT.md`
 
 ## Phase 2 — Compléter l'évaluation géométrique
+
 *Prérequis : phase 1*
 
 - [ ] Comparer profondeur **moyenne vs médiane** sur 3DGS × office → choisir **une** convention pour toutes les méthodes
@@ -54,6 +59,7 @@ flowchart LR
 - [ ] (Optionnel) Évaluer aussi l'extracteur de mesh natif de 2DGS / PGSR / GOF, en résultat secondaire
 
 ## Phase 3 — Rapport sur ETH3D
+
 *Prérequis : phase 2*
 
 - [ ] Générer les figures (noms `fig_0X_…` du rapport) + `hardware.md`
@@ -64,6 +70,7 @@ flowchart LR
 - [ ] Citer les sources des figures génériques
 
 ## Phase 4 — Versioning et partage
+
 *Peut se faire en parallèle des phases 2–3*
 
 - [ ] Copier `benchmark/` dans le dépôt du groupe, branche `benchmark-eth3d`
@@ -73,6 +80,7 @@ flowchart LR
 - [ ] Ajouter `run_all.sh` et les scripts de figures
 
 ## Phase 5 — Réunion avec les chercheurs
+
 *Prérequis : phase 3 (au moins résultats partiels)*
 
 - [ ] Présenter pipeline, validation et premiers résultats
@@ -85,21 +93,25 @@ flowchart LR
   - [ ] Posters / marqueurs autorisés sur les murs ?
 
 ## Phase 6 — Capture réelle de la salle
+
 *Prérequis : phase 5*
 
 **Préparer le protocole**
+
 - [ ] Choisir l'appareil (résolution, possibilité de bloquer l'exposition)
 - [ ] Définir la trajectoire (tour complet, plusieurs hauteurs, chevauchement fort)
 - [ ] Placer posters / stickers sur les murs blancs
 - [ ] Prévoir des **marqueurs de contrôle** avec distances connues → nécessaires pour remettre la reconstruction à l'échelle métrique (COLMAP donne une échelle arbitraire)
 
 **Sur place**
+
 - [ ] Bloquer exposition et balance des blancs
 - [ ] Filmer lentement (limiter flou de bougé)
 - [ ] Mesurer au télémètre : dimensions de la salle + distances entre marqueurs + quelques objets fixes
 - [ ] Photographier les marqueurs et noter les mesures
 
 ## Phase 7 — Benchmark sur la salle réelle
+
 *Prérequis : phase 6*
 
 - [ ] Extraire les frames (ffmpeg) et filtrer les images floues
@@ -113,6 +125,7 @@ flowchart LR
 - [ ] Comparer avec le classement ETH3D : est-il confirmé ?
 
 ## Phase 8 — Livrable final
+
 *Prérequis : phase 7*
 
 - [ ] Rapport final (ETH3D + salle réelle) avec recommandation argumentée
@@ -120,7 +133,7 @@ flowchart LR
 - [ ] Guide de capture pour le personnel (protocole phase 6)
 - [ ] Modèle 3D final de la salle, exporté dans un format exploitable pour la formation
 
----
+______________________________________________________________________
 
 ## Risques et points d'attention
 
@@ -135,3 +148,15 @@ flowchart LR
 
 > [!tip] Répétition générale
 > Avant d'aller dans la salle d'opération, faire une capture test complète (phases 6–7) dans une pièce quelconque — salle de cours, appartement — pour valider le protocole.
+
+## Links
+
+- [[Rapport — Benchmark des méthodes de Gaussian Splatting]]
+- [[Benchmark des méthodes de Gaussian Splatting - état d'avancement 27-11]]
+- [[Geometry benchmark Gaussian Splatting]]
+- [[Gaussian splatting methods]]
+- [[Gaussian splatting geometric accuracy coimparaison]]
+- [[ETH3D]]
+- [[Preparation des donnees pour ETH3D]]
+- [[Nerf Baselines]]
+- [[Pipeline]]

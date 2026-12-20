@@ -1,3 +1,10 @@
+---
+domain: mobile-security
+tags: [security, mobile]
+date: 2026-12-20
+para: Resources
+project: null
+---
 # Dependencies
 
 Why each direct dependency is there. Hand written: `tools/sbom.sh` never
@@ -7,12 +14,12 @@ touches this file. The versions, and every transitive package, are in the
 
 ## `client` (Dart library `registry_client`)
 
-| Dependency     | Kind       | Why                                                                                                                           |
+| Dependency | Kind | Why |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `pointycastle` | production | Every cryptographic primitive of the protocol, wrapped once in `client/lib/src/crypto.dart`. See below.                       |
-| `async`        | production | `StreamQueue`, to read lines and frames one at a time from a socket (`wire.dart`, `frame.dart`). Maintained by the Dart team. |
-| `test`         | dev        | Test runner. Never shipped.                                                                                                   |
-| `lints`        | dev        | Analyzer rule set. Never shipped.                                                                                             |
+| `pointycastle` | production | Every cryptographic primitive of the protocol, wrapped once in `client/lib/src/crypto.dart`. See below. |
+| `async` | production | `StreamQueue`, to read lines and frames one at a time from a socket (`wire.dart`, `frame.dart`). Maintained by the Dart team. |
+| `test` | dev | Test runner. Never shipped. |
+| `lints` | dev | Analyzer rule set. Never shipped. |
 
 With the packages those two pull in, the library ships six packages in all:
 `async`, `pointycastle`, `collection`, `convert`, `meta`, `typed_data`.
@@ -78,3 +85,8 @@ The rule is that a third party package never becomes the root of trust:
 - **Candidates for removal.** `cupertino_icons` is unused. `share_plus` and
   `fluttertoast` each bring many packages for one small feature, against the
   built in share sheet and a plain `SnackBar`.
+
+## Links
+
+- [[MASVS Coverage Matrix]]
+- [[Security Context]]

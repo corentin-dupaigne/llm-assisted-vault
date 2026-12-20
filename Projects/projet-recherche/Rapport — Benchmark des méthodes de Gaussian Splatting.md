@@ -4,14 +4,16 @@ projet: AI Reco. of Medical Rooms
 tags: [gaussian-splatting, benchmark, rapport, eth3d]
 statut: brouillon
 date: 2026-11-27
+domain: computer-vision
+para: Projects
+project: projet-recherche
 ---
-
 # Rapport — Benchmark des méthodes de Gaussian Splatting
 
 > [!abstract] Résumé
 > *À rédiger en dernier (5–6 lignes) : objectif, données, méthodes testées, meilleure méthode visuelle, meilleure méthode géométrique, recommandation.*
 
----
+______________________________________________________________________
 
 ## 1. Objectif
 
@@ -26,7 +28,7 @@ Comparer des méthodes **open source** de Gaussian Splatting pour reconstruire d
 > [!important] Critère prioritaire
 > La **précision géométrique** est le critère principal : le client a besoin d'une salle fidèle aux dimensions réelles, pas seulement d'un beau rendu.
 
----
+______________________________________________________________________
 
 ## 2. Outils
 
@@ -35,7 +37,7 @@ Comparer des méthodes **open source** de Gaussian Splatting pour reconstruire d
 - **Open3D** (v0.18.0) — fusion TSDF des cartes de profondeur.
 - **ETH3D multi-view-evaluation** — outil officiel de comparaison au scan laser.
 
----
+______________________________________________________________________
 
 ## 3. Données — ETH3D
 
@@ -55,7 +57,7 @@ Comparer des méthodes **open source** de Gaussian Splatting pour reconstruire d
 ![[fig_01_office_photo_et_scan.png]]
 *Figure 1 — Photo de la scène office et scan laser de référence.*
 
----
+______________________________________________________________________
 
 ## 4. Configuration matérielle et logicielle
 
@@ -73,7 +75,7 @@ Comparer des méthodes **open source** de Gaussian Splatting pour reconstruire d
 > [!warning] Impact sur les résultats
 > Temps et VRAM dépendent de cette machine. La limite de VRAM impose la réduction de résolution (section 5).
 
----
+______________________________________________________________________
 
 ## 5. Protocole
 
@@ -90,7 +92,7 @@ Comparer des méthodes **open source** de Gaussian Splatting pour reconstruire d
 ![[fig_02_split_train_test.png]]
 *Figure 2 — Répartition des images d'entraînement et de test.*
 
----
+______________________________________________________________________
 
 ## 6. Pipeline
 
@@ -108,22 +110,26 @@ flowchart LR
 ```
 
 ### 6.1 Préparation des données
+
 - Réduction ×4 des images, mise à l'échelle des paramètres de caméra.
 - Vérification : erreur de reprojection divisée exactement par 4,00.
 
 ### 6.2 Entraînement
+
 - Chaque méthode est optimisée **par scène** à partir des photos d'entraînement et de leurs poses (30 000 itérations pour 3DGS).
 
 ![[fig_03_entrainement_iterations.png]]
 *Figure 3 (optionnelle) — Évolution du rendu au fil de l'entraînement.*
 
 ### 6.3 Évaluation visuelle
+
 - Rendu depuis les caméras de test (jamais vues à l'entraînement), comparaison à la vraie photo.
 
 ![[fig_04_photo_rendu_erreur.png]]
 *Figure 4 — Vraie photo de test / rendu / carte d'erreur.*
 
 ### 6.4 Cartes de profondeur
+
 - Pour chaque caméra d'entraînement, on rend la **distance** (en mètres) au lieu de la couleur, avec le même rasterizer.
 - Pixels peu opaques (α < 0,5) ignorés.
 - Profondeur moyenne vs médiane : *à compléter*.
@@ -135,6 +141,7 @@ flowchart LR
 *Figure 5b — Photo / profondeur rendue / profondeur de référence ETH3D (en mètres).*
 
 ### 6.5 Fusion TSDF
+
 - Grille de voxels de **1 cm**, troncature **4 cm**.
 - Chaque caméra « vote » pour les voxels proches de la surface qu'elle voit (devant / derrière) ; moyenne sur toutes les vues ; la surface est là où la moyenne passe par zéro.
 
@@ -142,6 +149,7 @@ flowchart LR
 *Figure 6 — Nuage de points issu de la fusion TSDF.*
 
 ### 6.6 Comparaison au scan laser
+
 | Métrique | Question | Calcul |
 |---|---|---|
 | Accuracy | Ce que j'ai reconstruit est-il juste ? | % de mes points à moins du seuil du scan |
@@ -153,7 +161,7 @@ Seuils : 1, 2, 5, 10, 20, 50 cm.
 ![[fig_07_reconstruction_vs_scan_erreur.png]]
 *Figure 7 — Reconstruction superposée au scan, colorée selon l'erreur (cm).*
 
----
+______________________________________________________________________
 
 ## 7. Validation du pipeline
 
@@ -166,7 +174,7 @@ Seuils : 1, 2, 5, 10, 20, 50 cm.
 > [!success] Conclusion
 > Le pipeline de mesure est fiable : un mauvais score reflète la méthode testée, pas un bug.
 
----
+______________________________________________________________________
 
 ## 8. Méthodes testées
 
@@ -181,7 +189,7 @@ Seuils : 1, 2, 5, 10, 20, 50 cm.
 | Mip-Splatting | Visuel | 3DGS + filtrage anti-crénelage |
 | gsplat | Implémentation | Réécriture optimisée de 3DGS |
 
----
+______________________________________________________________________
 
 ## 9. Résultats
 
@@ -213,10 +221,11 @@ Seuils : 1, 2, 5, 10, 20, 50 cm.
 *Figure 8 — Comparaison des méthodes (qualité visuelle vs précision géométrique).*
 
 ### 9.3 Analyse
+
 - **3DGS sur office** : fort sur-apprentissage (PSNR ≈ 41,5 en train vs 17,4 en test) ; profondeurs ~22 % trop courtes à cause d'artefacts flottants semi-transparents → géométrie très mauvaise.
 - *À compléter avec les autres méthodes.*
 
----
+______________________________________________________________________
 
 ## 10. Limites
 
@@ -227,46 +236,65 @@ Seuils : 1, 2, 5, 10, 20, 50 cm.
 - **Extraction de géométrie** : dépend du choix de profondeur (moyenne / médiane) et des paramètres TSDF, identiques pour toutes les méthodes.
 - **Scènes ETH3D ≠ salle d'opération** (murs blancs, surfaces réfléchissantes, éclairage opératoire).
 
----
+______________________________________________________________________
 
 ## 11. Conclusion et suite
 
 > [!todo] À compléter
+>
 > - Meilleure méthode géométrique : …
 > - Meilleure méthode visuelle : …
 > - Recommandation : …
 
 **Prochaines étapes**
+
 - [ ] Compléter l'évaluation géométrique de toutes les méthodes
 - [ ] Retenir les 2–3 meilleures
 - [ ] Tester sur une vraie capture vidéo de la salle
 - [ ] Contrôle par mesures au télémètre laser (cotes de la salle)
 
 **Questions ouvertes pour les chercheurs**
+
 - Quelle précision géométrique est nécessaire (1 cm ? 5 cm ?)
 - Disponibilité et configuration du PC GPU du laboratoire
 - Accès à la salle avec mesures de référence
 
----
+______________________________________________________________________
 
 ## Annexes
 
 ### A. Reproduire le benchmark
+
 - Code : dépôt du groupe, dossier `benchmark/` (branche `benchmark-eth3d`)
 - `download_eth3d.sh` → `prepare_eth3d.py` → `run_all.sh` → `eval_geometry.py`
 - Sous WSL : `source scripts/env.sh` (exporte `LD_LIBRARY_PATH=/usr/lib/wsl/lib`)
 
 ### B. Problèmes rencontrés
+
 - Installation conda : `conda develop` manquant dans Miniforge → installer `conda-build`.
 - LPIPS sous WSL : `ConnectionError` trompeuse, bibliothèque CUDA introuvable → `LD_LIBRARY_PATH=/usr/lib/wsl/lib`.
 - VRAM non mesurée par NerfBaselines sous WSL → `run_with_vram.sh`.
 - Outil ETH3D : CMake force C++11, PCL exige C++14+ → patch d'une ligne.
 
 ### C. Glossaire
+
 - **Carte de profondeur** (*depth map*) : image dont chaque pixel contient une distance au lieu d'une couleur.
 - **TSDF** (*Truncated Signed Distance Function*) : grille de voxels où chaque voxel stocke sa distance signée à la surface ; la surface est là où elle vaut zéro.
 - **Sur-apprentissage** (*overfitting*) : le modèle reproduit les images d'entraînement mais généralise mal aux nouvelles vues.
 - **PSNR / SSIM / LPIPS** : similarité pixel à pixel / structurelle / perceptuelle entre deux images.
 
 ### D. Sources des figures génériques
+
 - Figure 5a : *à citer*
+
+## Links
+
+- [[Benchmark des méthodes de Gaussian Splatting - état d'avancement 27-11]]
+- [[Gaussian Splatting pipeline]]
+- [[Gaussian splatting methods]]
+- [[Gaussian splatting geometric accuracy coimparaison]]
+- [[Geometry benchmark Gaussian Splatting]]
+- [[ETH3D]]
+- [[Nerf Baselines]]
+- [[Preparation des donnees pour ETH3D]]
+- [[Pipeline]]

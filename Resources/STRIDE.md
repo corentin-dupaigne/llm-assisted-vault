@@ -1,8 +1,16 @@
+---
+domain: mobile-security
+tags: [security, mobile, tls]
+date: 2026-12-20
+para: Resources
+project: null
+---
 [research.cs.wisc.edu/mist/SoftwareSecurityCourse/Chapters/06-MicrosoftSDL-ThreatModeling.pdf](https://research.cs.wisc.edu/mist/SoftwareSecurityCourse/Chapters/06-MicrosoftSDL-ThreatModeling.pdf)
 
-[Understand Threat Modeling - Training \| Microsoft Learn](https://learn.microsoft.com/en-gb/training/modules/introduction-to-secure-devops/7-understand-threat-modeling)
+[Understand Threat Modeling - Training | Microsoft Learn](https://learn.microsoft.com/en-gb/training/modules/introduction-to-secure-devops/7-understand-threat-modeling)
 
----
+______________________________________________________________________
+
 # Threat model, step 1: security requirements and assets
 
 **TLP:AMBER.** Part of the audit dossier. Not committed: handed over to the teaching staff and the group only inside the encrypted archive of #55.
@@ -27,17 +35,17 @@ Out of scope unless they directly affect the project: iOS and the device hardwar
 
 ## Assets
 
-| ID  | Asset | Description | Where it lives | Matters |
+| ID | Asset | Description | Where it lives | Matters |
 |-----|-------|-------------|----------------|---------|
-| A1  | Identity signing private key | P-256 key that proves the identity: registry `AUTH`, address blobs, peer handshake, messages and acks | Secure Enclave; its wrapped blob in the Keychain | Integrity, confidentiality |
-| A2  | Agreement private key | P-256 key that opens address blobs and unwraps message keys. Software key, not in hardware | Keychain; app process memory while in use | Confidentiality |
-| A3  | Identity baseline | The last known public keys, used to detect that the identity key was replaced | Keychain | Integrity |
-| A4  | Contact cards | Contacts' public signing and agreement keys from the in person scan, and the ids derived from them | App storage (#34, #35) | Integrity |
-| A5  | Messages and outbox | Received and sent messages, unacked outbox, per conversation sequence counters | Message store (#40) | Confidentiality, integrity |
-| A6  | Store key | Key that encrypts the message store | Not designed yet (#96) | Confidentiality |
-| A7  | Session keys | Ephemeral private keys and the keys derived from them for one peer session | App process memory, for the session only (#62) | Confidentiality |
-| A8  | Peer addresses | Host and port of the user and of each contact, sealed per contact as address blobs | Registry memory, sealed; app, opened | Confidentiality, integrity, availability |
-| A9  | Registry TLS private key | `server.key`, the key behind the self-signed registry certificate | Registry host file | Confidentiality |
+| A1 | Identity signing private key | P-256 key that proves the identity: registry `AUTH`, address blobs, peer handshake, messages and acks | Secure Enclave; its wrapped blob in the Keychain | Integrity, confidentiality |
+| A2 | Agreement private key | P-256 key that opens address blobs and unwraps message keys. Software key, not in hardware | Keychain; app process memory while in use | Confidentiality |
+| A3 | Identity baseline | The last known public keys, used to detect that the identity key was replaced | Keychain | Integrity |
+| A4 | Contact cards | Contacts' public signing and agreement keys from the in person scan, and the ids derived from them | App storage (#34, #35) | Integrity |
+| A5 | Messages and outbox | Received and sent messages, unacked outbox, per conversation sequence counters | Message store (#40) | Confidentiality, integrity |
+| A6 | Store key | Key that encrypts the message store | Not designed yet (#96) | Confidentiality |
+| A7 | Session keys | Ephemeral private keys and the keys derived from them for one peer session | App process memory, for the session only (#62) | Confidentiality |
+| A8 | Peer addresses | Host and port of the user and of each contact, sealed per contact as address blobs | Registry memory, sealed; app, opened | Confidentiality, integrity, availability |
+| A9 | Registry TLS private key | `server.key`, the key behind the self-signed registry certificate | Registry host file | Confidentiality |
 | A10 | Pinned registry fingerprint | SHA-256 of the registry certificate that the client accepts | App build (#58); `client/lib/src/registry_client.dart` (`connect`) | Integrity |
 | A11 | Registry availability | The service that lets peers find each other at all | Registry host | Availability |
 
@@ -55,14 +63,14 @@ Out of scope unless they directly affect the project: iOS and the device hardwar
 
 ## Stakeholders
 
-| ID  | Stakeholder       | Interests / potential harm                                                               |
+| ID | Stakeholder | Interests / potential harm |
 | --- | ----------------- | ---------------------------------------------------------------------------------------- |
-| S1  | User              | Messages stay private, nobody can speak as them, their identity survives normal use      |
-| S2  | Contact           | Messages really come from the user; their own address is shared only with their contacts |
-| S3  | Registry operator | Server key stays secret, service stays up, holds nothing it could be asked to disclose   |
-| S4  | Development group | A dossier that only claims what is verified                                              |
-| S5  | Teaching staff    | Receive and assess the dossier                                                           |
-| S6  | Cross audit team  | Their weaknesses, carried in our dossier, are not disclosed                              |
+| S1 | User | Messages stay private, nobody can speak as them, their identity survives normal use |
+| S2 | Contact | Messages really come from the user; their own address is shared only with their contacts |
+| S3 | Registry operator | Server key stays secret, service stays up, holds nothing it could be asked to disclose |
+| S4 | Development group | A dossier that only claims what is verified |
+| S5 | Teaching staff | Receive and assess the dossier |
+| S6 | Cross audit team | Their weaknesses, carried in our dossier, are not disclosed |
 
 ## Security requirements
 
@@ -163,35 +171,40 @@ Notes:
 
 Accepted by design. Step 4 (#141) records each one as an accepted risk, so it is never reported as a missing control.
 
-| ID   | Non goal                                                        | Reason                                                                                                                                        | Source                                                                              |
+| ID | Non goal | Reason | Source |
 | ---- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| NG1  | Offline delivery                                                | Both peers must be online at once; there is no relay or store and forward                                                                     | `docs/chat.md` § Acknowledgement                                                    |
-| NG2  | Proving that a message was not received or not read             | A recipient can always withhold an ack, and an ack states delivery to the device, not reading                                                 | `docs/chat.md` § What is not proven                                                 |
-| NG3  | Completeness of a conversation                                  | A withheld last message leaves no gap; two participants have no third witness                                                                 | `docs/chat.md` § What is not proven                                                 |
-| NG4  | Hiding a user's address from their contacts                     | A direct connection needs a destination                                                                                                       | `docs/protocol.md` § What this protects, and what it does not                       |
-| NG5  | Hiding IP addresses and the contact graph from the registry     | The registry sees source addresses and which ids publish to which                                                                             | `docs/protocol.md` § What this protects, and what it does not                       |
-| NG6  | Proving the person behind a device                              | An enclave key proves the device, not the person                                                                                              | `README.md` § Security model                                                        |
-| NG7  | Key revocation                                                  | Nothing can announce that a key is no longer valid; a contact learns of a new key only by rescanning in person, and a changed key is an alert | `docs/protocol.md` § What this protects, and what it does not                       |
-| NG8  | Recovering an identity after a lost device                      | The key cannot leave the Secure Enclave, so a new device means a new identity and every contact rescans                                       | `docs/session.md` § Signing key lifecycle                                           |
-| NG9  | Rotating the identity key                                       | The id is derived from both public keys, so a rotated key is a new identity, not a new version of the old one                                 | `docs/protocol.md` § Identity                                                       |
-| NG10 | Retiring an identity on other devices                           | Deletion is local; it cannot remove the identity from a contact's list or from messages already delivered                                     | `docs/session.md` § Signing key lifecycle                                           |
-| NG11 | Rekeying and post compromise recovery within a session          | A session lives as long as its connection, which iOS ends when the app is suspended                                                           | `docs/session.md` § What the session does not give                                  |
-| NG12 | Protecting stored messages from an unlocked, compromised device | Session keys protect recorded traffic, not storage; a device in an attacker's hands while unlocked can read what it can display               | `docs/session.md` § What the session does not give; `docs/chat.md` § What is proven |
-| NG13 | Trusted time                                                    | Clocks are not verified; only `seq` orders messages                                                                                           | `docs/chat.md` § What is not proven                                                 |
-| NG14 | Groups, media and history sync                                  | Cut from scope                                                                                                                                | `docs/chat.md` § What was cut, and why                                              |
+| NG1 | Offline delivery | Both peers must be online at once; there is no relay or store and forward | `docs/chat.md` § Acknowledgement |
+| NG2 | Proving that a message was not received or not read | A recipient can always withhold an ack, and an ack states delivery to the device, not reading | `docs/chat.md` § What is not proven |
+| NG3 | Completeness of a conversation | A withheld last message leaves no gap; two participants have no third witness | `docs/chat.md` § What is not proven |
+| NG4 | Hiding a user's address from their contacts | A direct connection needs a destination | `docs/protocol.md` § What this protects, and what it does not |
+| NG5 | Hiding IP addresses and the contact graph from the registry | The registry sees source addresses and which ids publish to which | `docs/protocol.md` § What this protects, and what it does not |
+| NG6 | Proving the person behind a device | An enclave key proves the device, not the person | `README.md` § Security model |
+| NG7 | Key revocation | Nothing can announce that a key is no longer valid; a contact learns of a new key only by rescanning in person, and a changed key is an alert | `docs/protocol.md` § What this protects, and what it does not |
+| NG8 | Recovering an identity after a lost device | The key cannot leave the Secure Enclave, so a new device means a new identity and every contact rescans | `docs/session.md` § Signing key lifecycle |
+| NG9 | Rotating the identity key | The id is derived from both public keys, so a rotated key is a new identity, not a new version of the old one | `docs/protocol.md` § Identity |
+| NG10 | Retiring an identity on other devices | Deletion is local; it cannot remove the identity from a contact's list or from messages already delivered | `docs/session.md` § Signing key lifecycle |
+| NG11 | Rekeying and post compromise recovery within a session | A session lives as long as its connection, which iOS ends when the app is suspended | `docs/session.md` § What the session does not give |
+| NG12 | Protecting stored messages from an unlocked, compromised device | Session keys protect recorded traffic, not storage; a device in an attacker's hands while unlocked can read what it can display | `docs/session.md` § What the session does not give; `docs/chat.md` § What is proven |
+| NG13 | Trusted time | Clocks are not verified; only `seq` orders messages | `docs/chat.md` § What is not proven |
+| NG14 | Groups, media and history sync | Cut from scope | `docs/chat.md` § What was cut, and why |
 
 ## Assumptions
 
 What is trusted, and what happens if that trust is wrong.
 
-| ID  | Assumption                                                                                                                                                                                        | If false                                                                                                                                                  |
+| ID | Assumption | If false |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AS1 | The Secure Enclave never releases a private key and signs only for the app that created the key                                                                                                   | Anyone can sign as the user: registry `AUTH`, blobs, handshakes and messages (A1)                                                                         |
-| AS2 | iOS enforces the app sandbox and Keychain accessibility classes, and keeps `ThisDeviceOnly` items out of backups                                                                                  | Another app or a backup reads the agreement key and, later, the store key (A2, A6)                                                                        |
-| AS3 | The user scans the card of the person they mean to add, in person                                                                                                                                 | An attacker's key is stored as a contact and every check passes for it (A4)                                                                               |
-| AS4 | A contact's device is not compromised                                                                                                                                                             | Messages from that contact can be forged, and messages to it read (`docs/chat.md` § What is proven)                                                       |
-| AS5 | The user's device is not compromised while unlocked                                                                                                                                               | The attacker uses the keys as the app does and reads every stored message (A1, A2, A5)                                                                    |
-| AS6 | P-256 ECDSA and ECDH, SHA-256, HKDF and AES-GCM are secure, and each platform's random source is (`crypto/rand`, `Random.secure()` seeding Fortuna, CryptoKit)                                    | Signatures, seals and nonces lose their meaning: every requirement above fails                                                                            |
-| AS7 | The fingerprint pinned in the build is that of the operator's certificate, and `server.key` never leaves the registry host                                                                        | The registry can be impersonated: it can withhold or replay sealed blobs and deny service, but still cannot read a blob or claim an id (A8, A9, A10, A11) |
-| AS8 | The build toolchain (Xcode, Flutter and Dart SDKs, Go toolchain, GitHub Actions runners) and the dependencies (`pointycastle`, `async`, the Go standard library) are not malicious or compromised | Code shipped in the app or the server can do anything they can, including signing with the enclave key while the app runs                                 |
-| AS9 | Device clocks are within minutes of the real time                                                                                                                                                 | A stale address is accepted or a fresh one refused (SR11); message timestamps are advisory anyway                                                         |
+| AS1 | The Secure Enclave never releases a private key and signs only for the app that created the key | Anyone can sign as the user: registry `AUTH`, blobs, handshakes and messages (A1) |
+| AS2 | iOS enforces the app sandbox and Keychain accessibility classes, and keeps `ThisDeviceOnly` items out of backups | Another app or a backup reads the agreement key and, later, the store key (A2, A6) |
+| AS3 | The user scans the card of the person they mean to add, in person | An attacker's key is stored as a contact and every check passes for it (A4) |
+| AS4 | A contact's device is not compromised | Messages from that contact can be forged, and messages to it read (`docs/chat.md` § What is proven) |
+| AS5 | The user's device is not compromised while unlocked | The attacker uses the keys as the app does and reads every stored message (A1, A2, A5) |
+| AS6 | P-256 ECDSA and ECDH, SHA-256, HKDF and AES-GCM are secure, and each platform's random source is (`crypto/rand`, `Random.secure()` seeding Fortuna, CryptoKit) | Signatures, seals and nonces lose their meaning: every requirement above fails |
+| AS7 | The fingerprint pinned in the build is that of the operator's certificate, and `server.key` never leaves the registry host | The registry can be impersonated: it can withhold or replay sealed blobs and deny service, but still cannot read a blob or claim an id (A8, A9, A10, A11) |
+| AS8 | The build toolchain (Xcode, Flutter and Dart SDKs, Go toolchain, GitHub Actions runners) and the dependencies (`pointycastle`, `async`, the Go standard library) are not malicious or compromised | Code shipped in the app or the server can do anything they can, including signing with the enclave key while the app runs |
+| AS9 | Device clocks are within minutes of the real time | A stale address is accepted or a fresh one refused (SR11); message timestamps are advisory anyway |
+
+## Links
+
+- [[MASVS Coverage Matrix]]
+- [[Security Context]]
