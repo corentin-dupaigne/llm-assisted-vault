@@ -1,19 +1,20 @@
+<%*
+const title = await tp.system.prompt("MOC title?")
+const theme = await tp.system.prompt("Theme (lowercase, hyphen-separated)?")
+await tp.file.rename(title + " MOC")
+_%>
 ---
 type: moc
-theme: 
-created: {{date}}
+theme: <% theme %>
+created: <% tp.date.now("YYYY-MM-DD") %>
 ---
-# {{title}} — Map of Content
+# <% title %> — Map of Content
 
-> [!info] Navigation map for the **{{title}}** theme.
-> Set `theme` in the frontmatter above to the canonical domain/tag string this MOC
-> covers (lowercase, hyphen-separated — e.g. `kubernetes`). The lists below populate
-> automatically from each note's metadata; there is nothing to maintain by hand.
->
-> Move this MOC into `Atlas/` once instantiated. Requires the **Dataview** plugin.
+> [!info] Navigation map for the **<% title %>** theme.
+> The lists below populate automatically from each note's metadata.
+> There is nothing to maintain by hand. Requires the **Dataview** plugin.
 
 ## Primary notes
-
 Notes whose `domain` **is** this theme — the reference material *about* it.
 
 ```dataview
@@ -24,7 +25,6 @@ SORT date DESC
 ```
 
 ## Related notes
-
 Notes that merely *touch* this theme through their `tags`.
 
 ```dataview
@@ -36,13 +36,3 @@ SORT date DESC
 
 ---
 
-<!--
-Manual fallback (no Dataview / portability outside Obsidian):
-delete the query blocks above and list wikilinks by hand instead.
-
-## Primary notes
-- [[Note A]]
-
-## Related notes
-- [[Note B]]
--->
