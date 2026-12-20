@@ -6,7 +6,9 @@ enrich it according to the PARA method using ``vault.index.json`` as the sole
 source of truth, then files the note, updates the index, and commits the run.
 
 Invariants (see CLAUDE.md):
-- Only files inside ``Inbox/`` are ever moved or modified.
+- Only files inside ``Inbox/`` are ever moved. Outside it, a filed note is
+  only modified to add missing metadata once (hand-filed notes) or to keep its
+  ``para``/``project``/``area`` in sync with its folder.
 - ``Atlas/``, ``Templates/`` and ``Attachments/`` are never touched.
 - Nothing is ever deleted; links are only added from the new note outward.
 - No API call is made when the Inbox is empty (controlled cost).
@@ -551,6 +553,63 @@ def entry_from_file(rel_path: str, path: Path, existing: dict | None) -> dict:
     if area:  # only for notes in an area subfolder, so older entries don't churn
         entry["area"] = area
     return entry
+
+
+_PLACEMENT_KEYS = ("para", "project", "area")
+
+
+def sync_placement_frontmatter(rel_path: str, path: Path) -> dict | None:
+    """Make a filed note's ``para``/``project``/``area`` match its folder.
+
+    The folder is authoritative (the index already follows it), so a note moved
+    by hand would otherwise keep stale placement fields. Only notes whose
+    frontmatter already carries ``para`` are concerned, and ``llm: skip`` opts
+    out. Exactly those three lines change, in place; every other line and the
+    body are left byte-for-byte. ``project`` is always kept (``null`` outside
+    ``Projects/``), while ``area`` exists only in an area subfolder, as for a
+    newly filed note. Returns the outcome, or ``None`` when nothing changed.
+    """
+    text = read_note(path)
+    inner, body = split_frontmatter(text)
+    if inner is None:
+        return None
+    values = parse_frontmatter(inner)[1]
+    if "para" not in values or str(values.get("llm") or "").lower() == "skip":
+        return None
+
+    para, project, area = placement_of(rel_path)
+    want = {"para": para, "project": project, "area": area}
+    if all((values.get(k) or None) == want[k] for k in _PLACEMENT_KEYS):
+        return None
+
+    lines: list[str] = []
+    for line in inner.split("\n"):
+        match = _FM_KEY_RE.match(line)
+        key = match.group(1) if match else None
+        if key == "area":
+            continue  # re-added below when the folder calls for one
+        if key in ("para", "project"):
+            line = render_field(key, want[key])
+        lines.append(line)
+    if "project" not in values:
+        lines.append(render_field("project", project))
+    if area:
+        lines.append(f"area: {area}")
+
+    path.write_text("---\n" + "\n".join(lines) + "\n---\n" + body, encoding="utf-8")
+    touch(path)
+    print(f"  ✓ Synced {rel_path} frontmatter with its folder")
+    return {"status": "synced", "filename": rel_path}
+
+
+def sync_all_placement_frontmatter() -> list[dict]:
+    """Run ``sync_placement_frontmatter`` over every filed note (no API call)."""
+    outcomes = []
+    for rel, path in sorted(scan_filed_notes().items()):
+        outcome = sync_placement_frontmatter(rel, path)
+        if outcome:
+            outcomes.append(outcome)
+    return outcomes
 
 
 def collect_canonical(existing: list[str], in_use: list[str]) -> list[str]:
@@ -1330,6 +1389,8 @@ def format_outcome_line(outcome: dict) -> str:
         return f"enrich {outcome['filename']} in place{hint}"
     if outcome["status"] == "moc":
         return f"create MOC {outcome['target_path']}"
+    if outcome["status"] == "synced":
+        return f"sync {outcome['filename']} frontmatter with its folder"
     return f"unfileable {outcome['filename']} — {outcome['reason']}"
 
 
@@ -1515,11 +1576,13 @@ def main(commit: bool = True, report: bool = False) -> int:
     processing_date = date.today().isoformat()
     _TOUCHED.clear()
 
-    # Step 0 — Verify the index against the vault, every push. Sync the active
+    # Step 0 — Verify the vault, every push. Keep each filed note's para/project/
+    # area frontmatter in sync with its folder, sync the active
     # projects from the Projects/ folder and reconcile every filed note's entry
     # with its on-disk frontmatter, title and location, so manual edits reach the
     # index even when the Inbox is empty (no API call is made here). process_notes
     # reloads the index from disk per note, so persist the correction first.
+    outcomes: list[dict] = sync_all_placement_frontmatter()
     index = load_index()
     index_changed = sync_projects(index)
     index_changed |= reconcile_index(index)
@@ -1534,13 +1597,12 @@ def main(commit: bool = True, report: bool = False) -> int:
     # reconciliation above still ran.
     inbox_notes = sorted(p for p in INBOX_DIR.glob("*.md") if p.is_file())
     to_enrich = find_unenriched()
-    outcomes: list[dict] = []
     if inbox_notes or to_enrich:
         system_prompt = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
         client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
     if inbox_notes:
         print(f"Processing {len(inbox_notes)} note(s) from Inbox...")
-        outcomes = process_notes(client, system_prompt, inbox_notes, processing_date)
+        outcomes += process_notes(client, system_prompt, inbox_notes, processing_date)
     else:
         print("Inbox is empty. Nothing to file.")
     if to_enrich:

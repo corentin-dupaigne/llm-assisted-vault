@@ -18,7 +18,9 @@ result in `.vault/vault.index.json`. The whole run is committed back to the repo
 - **Immutability of filed notes** — once a note leaves the Inbox it is never
   automatically moved or modified again. A note the user files by hand is
   never moved either, and is touched at most once: to add the metadata and
-  links it lacks (see *Notes filed by hand*).
+  links it lacks (see *Notes filed by hand*). The one recurring edit is
+  keeping a note's `para`/`project`/`area` in step with its folder (see
+  *Placement fields follow the folder*).
 - **Full traceability** — every automated action is a distinct, identifiable
   commit (prefix `chore(llm):`) and is therefore reversible.
 - **Portability** — notes are plain Markdown with universal YAML frontmatter,
@@ -67,9 +69,11 @@ in git with a `.gitkeep` file.
 The automation must **never**:
 
 - Move any file outside of `Inbox/`.
-- Modify a file outside of `Inbox/`, with one exception: a note filed by hand
+- Modify a file outside of `Inbox/`, with two exceptions: a note filed by hand
   that has no `domain` gets its missing frontmatter fields and a `## Links`
-  section added, once (*Notes filed by hand*).
+  section added, once (*Notes filed by hand*); and a filed note whose
+  `para`/`project`/`area` disagree with its folder has those lines corrected
+  (*Placement fields follow the folder*).
 - Modify or delete anything in `Atlas/`. The automation may only *create* a
   new MOC there (*Automatic MOCs*).
 - Touch `Templates/` (read only, to render MOCs) or `Attachments/`.
@@ -208,6 +212,22 @@ It rebuilds the index from the notes actually on disk across the four PARA roots
 The pass is order-stable and a no-op when the index already matches disk, so a
 fully in-sync vault pushes nothing. When the Inbox is empty but a reconciliation
 did change the index, the run commits it as `chore(llm): reconcile vault index`.
+
+### Placement fields follow the folder
+
+The folder is authoritative for placement, and the index already follows it.
+So that a note moved by hand does not keep stale fields, every run first
+rewrites a filed note's `para`, `project` and `area` lines when they disagree
+with its location (`sync_placement_frontmatter`, no API call):
+
+- `para` is the PARA root; `project` is the project folder or `null`; `area`
+  is present only for a note in an area subfolder (added or removed).
+- Only these lines change, in place; every other line and the body are left
+  byte-for-byte.
+- Only notes whose frontmatter already has `para` are concerned, and
+  `llm: skip` opts a note out.
+
+Commit line: `sync <path> frontmatter with its folder`.
 
 ## Frontmatter schema
 
