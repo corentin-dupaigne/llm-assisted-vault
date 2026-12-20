@@ -9,7 +9,6 @@ template, created once and never overwritten.
 from __future__ import annotations
 
 import pytest
-
 from test_robustness import FakeClient
 
 DECISION = {
@@ -110,7 +109,8 @@ def test_commit_message_lines_for_new_outcomes(vault):
         {"status": "moc", "filename": "go", "target_path": "Atlas/Go MOC.md"},
     ])
     assert message.startswith("chore(llm): 2 vault updates\n\n")
-    assert "- enrich Resources/A.md in place — model would have filed it under Projects/x" in message
+    assert ("- enrich Resources/A.md in place — model would have filed it under Projects/x"
+            in message)
     assert "- create MOC Atlas/Go MOC.md" in message
 
 

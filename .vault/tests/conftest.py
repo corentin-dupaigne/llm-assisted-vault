@@ -87,16 +87,19 @@ def _build_vault_tree(root: Path, *, gitkeep: bool = False) -> Path:
 
 
 def _redirect_module_paths(monkeypatch, module, root: Path, index_path: Path):
-    monkeypatch.setattr(module, "REPO_ROOT", root)
-    monkeypatch.setattr(module, "INBOX_DIR", root / "Inbox")
-    monkeypatch.setattr(module, "PROJECTS_DIR", root / "Projects")
-    monkeypatch.setattr(module, "AREAS_DIR", root / "Areas")
-    monkeypatch.setattr(module, "ATLAS_DIR", root / "Atlas")
-    monkeypatch.setattr(module, "MOC_TEMPLATE_PATH", root / "Templates" / "moc.md")
-    monkeypatch.setattr(module, "INDEX_PATH", index_path)
-    monkeypatch.setattr(module, "UNFILEABLE_STATE_PATH", root / "unfileable.json")
-    monkeypatch.setattr(module, "ALIASES_PATH", root / "aliases.json")
-    monkeypatch.setattr(module, "SYSTEM_PROMPT_PATH", root / "prompts" / "system.md")
+    """Point the pipeline at the test vault. Every module reads its paths from
+    `vaultlib.paths` at call time, so patching that one module is enough."""
+    paths = module.paths
+    monkeypatch.setattr(paths, "REPO_ROOT", root)
+    monkeypatch.setattr(paths, "INBOX_DIR", root / "Inbox")
+    monkeypatch.setattr(paths, "PROJECTS_DIR", root / "Projects")
+    monkeypatch.setattr(paths, "AREAS_DIR", root / "Areas")
+    monkeypatch.setattr(paths, "ATLAS_DIR", root / "Atlas")
+    monkeypatch.setattr(paths, "MOC_TEMPLATE_PATH", root / "Templates" / "moc.md")
+    monkeypatch.setattr(paths, "INDEX_PATH", index_path)
+    monkeypatch.setattr(paths, "UNFILEABLE_STATE_PATH", root / "unfileable.json")
+    monkeypatch.setattr(paths, "ALIASES_PATH", root / "aliases.json")
+    monkeypatch.setattr(paths, "SYSTEM_PROMPT_PATH", root / "prompts" / "system.md")
 
 
 # --- helper objects ----------------------------------------------------------

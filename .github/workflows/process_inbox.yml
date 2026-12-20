@@ -1,6 +1,7 @@
 name: Process Inbox
 
-# Runs the LLM-assisted filing pipeline on every push to main. The script first
+# Runs the LLM-assisted filing pipeline on pushes to main/my-notes that touch the
+# notes, templates or machinery, after the offline checks pass. The script first
 # verifies vault.index.json against the notes on disk (reconciling any hand-edited
 # metadata/title) with no API call, then files the Inbox. If the Inbox holds no
 # Markdown notes no API call is made, so empty pushes incur no model cost.
@@ -9,6 +10,17 @@ on:
     branches:
       - main
       - my-notes
+    # Only pushes that can change what the pipeline sees or does start a run
+    # (e.g. an .obsidian/ settings change does not).
+    paths:
+      - "Inbox/**"
+      - "Projects/**"
+      - "Areas/**"
+      - "Resources/**"
+      - "Archive/**"
+      - "Templates/**"
+      - ".vault/**"
+      - ".github/workflows/process_inbox.yml"
 
 # The bot needs to push the filed notes and updated index back to the repo.
 permissions:
@@ -21,7 +33,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Offline tests, lint and type check. No API key is passed, so the tests that
+  # call the Claude API are deselected and the job costs nothing.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install locked dependencies
+        run: uv sync --project .vault --frozen
+
+      - name: Tests (offline)
+        run: uv run --project .vault --no-sync python -m pytest .vault/tests -q -m "not api"
+
+      - name: Lint
+        run: uv run --project .vault --no-sync ruff check .vault
+
+      - name: Type check
+        working-directory: .vault
+        run: uv run --no-sync mypy
+
+      # A report on the notes' conventions: visible in the log, never blocking.
+      - name: Convention report
+        continue-on-error: true
+        run: uv run --project .vault --no-sync python .vault/scripts/vault_lint.py
+
   process-inbox:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,13 +72,11 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
 
-      - name: Install dependencies
-        run: pip install anthropic gitpython mdformat mdformat-wikilink pyyaml
+      - name: Install locked runtime dependencies
+        run: uv sync --project .vault --frozen --no-dev
 
       - name: Configure git identity
         run: |
@@ -46,4 +86,4 @@ jobs:
       - name: Process Inbox
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python .vault/scripts/process_inbox.py
+        run: uv run --project .vault --no-sync python .vault/scripts/process_inbox.py

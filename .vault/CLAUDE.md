@@ -1,12 +1,15 @@
 # CLAUDE.md
 
-Guidance for working in this repository.
+Guidance for working in this repository, and the single reference for how the
+vault's automation works. The root `README.md` only covers setup and a quick
+start; anything about behaviour belongs here.
 
 ## Project purpose
 
 This repo is an **LLM-assisted personal knowledge management vault**. The user
-captures Markdown notes into `Inbox/` with zero filing decisions. On every push
-to `main`, a GitHub Actions workflow runs `.vault/scripts/process_inbox.py`,
+captures Markdown notes into `Inbox/` with zero filing decisions. On a push to
+`main` or `my-notes` that touches the notes, templates or machinery, a GitHub
+Actions workflow runs the offline checks, then `.vault/scripts/process_inbox.py`,
 which uses the Claude API to classify each note according to the **PARA method**,
 enrich it with metadata and wikilinks, move it to its destination, and record the
 result in `.vault/vault.index.json`. The whole run is committed back to the repo.
@@ -18,7 +21,9 @@ result in `.vault/vault.index.json`. The whole run is committed back to the repo
 - **Immutability of filed notes** — once a note leaves the Inbox it is never
   automatically moved or modified again. A note the user files by hand is
   never moved either, and is touched at most once: to add the metadata and
-  links it lacks (see *Notes filed by hand*).
+  links it lacks (see *Notes filed by hand*). The one recurring edit is
+  keeping a note's `para`/`project`/`area` in step with its folder (see
+  *Placement fields follow the folder*).
 - **Full traceability** — every automated action is a distinct, identifiable
   commit (prefix `chore(llm):`) and is therefore reversible.
 - **Portability** — notes are plain Markdown with universal YAML frontmatter,
@@ -42,14 +47,18 @@ hidden `.vault/` directory so the vault stays clean and tool-portable.
 | `Attachments/`                | Binary files and media; never touched by automation.      |
 | `.vault/`                     | All non-vault machinery (hidden from the vault view).     |
 | `.vault/prompts/system.md`    | System prompt sent to Claude for classification.          |
-| `.vault/scripts/process_inbox.py` | The filing pipeline.                                  |
+| `.vault/scripts/process_inbox.py` | Entry point: `main`, `--dry-run`, `--no-commit`.      |
+| `.vault/scripts/vaultlib/`    | The pipeline, one module per concern: `paths`, `schema`, `notes` (frontmatter, titles, links), `index` (index, state, reconciliation), `placement`, `llm`, `filing`, `enrich`, `mocs`, `gitops`. Paths are read as `paths.NAME` at call time, so tests and dry runs redirect them in one place. |
+| `.vault/scripts/vault_lint.py` | Read-only convention report (see *Convention report*).   |
+| `.vault/scripts/eval.py`      | Replays past filing decisions through a model (see *Evaluating*). |
 | `.vault/tests/`               | End-to-end test suite (see Tests below).                  |
 | `.vault/vault.index.json`     | The vault's source of truth (see schema below).           |
 | `.vault/unfileable.json`      | Content hashes of Inbox notes left unfileable (see below). |
+| `.vault/schema/frontmatter.schema.json` | The frontmatter schema, read by the pipeline and the lint. |
 | `.vault/aliases.json`         | Canonical spellings for domains/tags (see Naming conventions). |
-| `.vault/requirements-dev.txt` | Runtime + test dependencies.                              |
+| `.vault/pyproject.toml`, `.vault/uv.lock` | Python deps (runtime + `dev` group), locked with uv. |
 | `.vault/.env`                 | Local `ANTHROPIC_API_KEY` (gitignored).                   |
-| `.github/workflows/process_inbox.yml` | Triggers the pipeline on push to `main`.          |
+| `.github/workflows/process_inbox.yml` | `checks` job (offline tests, ruff, mypy, convention report), then the pipeline; on push to `main`/`my-notes`. |
 
 `.github/` and `.gitignore` stay at the repo root by necessity: GitHub only
 reads workflows from `.github/workflows/` at the root, and `.gitignore` must
@@ -67,13 +76,15 @@ in git with a `.gitkeep` file.
 The automation must **never**:
 
 - Move any file outside of `Inbox/`.
-- Modify a file outside of `Inbox/`, with one exception: a note filed by hand
+- Modify a file outside of `Inbox/`, with two exceptions: a note filed by hand
   that has no `domain` gets its missing frontmatter fields and a `## Links`
-  section added, once (*Notes filed by hand*).
+  section added, once (*Notes filed by hand*); and a filed note whose
+  `para`/`project`/`area` disagree with its folder has those lines corrected
+  (*Placement fields follow the folder*).
 - Modify or delete anything in `Atlas/`. The automation may only *create* a
   new MOC there (*Automatic MOCs*).
 - Touch `Templates/` (read only, to render MOCs) or `Attachments/`.
-- Delete any file.
+- Delete any file, or merge notes.
 - Create links from existing notes toward the new note (links only ever flow
   **from** the new note **to** existing ones).
 - Overwrite an already-filed note (immutability — a suffix is added on collision).
@@ -209,6 +220,22 @@ The pass is order-stable and a no-op when the index already matches disk, so a
 fully in-sync vault pushes nothing. When the Inbox is empty but a reconciliation
 did change the index, the run commits it as `chore(llm): reconcile vault index`.
 
+### Placement fields follow the folder
+
+The folder is authoritative for placement, and the index already follows it.
+So that a note moved by hand does not keep stale fields, every run first
+rewrites a filed note's `para`, `project` and `area` lines when they disagree
+with its location (`sync_placement_frontmatter`, no API call):
+
+- `para` is the PARA root; `project` is the project folder or `null`; `area`
+  is present only for a note in an area subfolder (added or removed).
+- Only these lines change, in place; every other line and the body are left
+  byte-for-byte.
+- Only notes whose frontmatter already has `para` are concerned, and
+  `llm: skip` opts a note out.
+
+Commit line: `sync <path> frontmatter with its folder`.
+
 ## Frontmatter schema
 
 Injected at the very top of every filed note, before existing content:
@@ -225,6 +252,15 @@ project: <project name or null>
 
 A note filed into an area subfolder also gets `area: <area name>`; no other
 note carries the field.
+
+The schema is defined once, in `.vault/schema/frontmatter.schema.json` (JSON
+Schema): the mandatory fields, the PARA roots, the label format. The pipeline
+(`MANDATORY_FIELDS`, `ALLOWED_PARA_ROOTS`, the `file_note` tool's `para` enum,
+`LABEL_RE`) and the lint read it from there; change it there only.
+
+**One date field.** `date` is the processing date, unless the note already
+carries `created` (as templated notes do): then `date` takes that value, so the
+two never disagree. `created` itself is kept verbatim.
 
 ### Reading notes
 
@@ -306,7 +342,9 @@ left untouched in `Inbox/` and are not formatted.
   (`devops` / `dev-ops` / `DevOps`).
 - A note has **exactly one** `domain` and **zero or more** `tags`. The `domain`
   is the single subject the note is centrally about; `tags` are secondary
-  subjects it merely touches on.
+  subjects it merely touches on. This gives two levels of navigation: notes
+  *about* a subject (by domain) and notes that *mention* it (by tag), which
+  is how each MOC splits its *Primary* and *Related* lists.
 
 These are enforced in code on the **model's** labels (`canonicalize_labels`,
 after `normalize_decision`), never on a note's own frontmatter:
@@ -321,11 +359,29 @@ after `normalize_decision`), never on a note's own frontmatter:
 
 Semantic drift (a new `algorithms` domain next to `leetcode`) is not a spelling
 problem and is left to the prompt and the alias file. Drift already in filed
-notes is never rewritten; list it with the read-only lint:
+notes is never rewritten; list it with the read-only lint (*Convention report*).
+
+## Convention report
+
+`.vault/scripts/vault_lint.py` reads the filed notes and the templates and
+reports what breaks the conventions; it never changes a file and makes no API
+call. CI runs it as a report: its findings show in the `checks` job log but
+never block filing.
 
 ```bash
-.venv/bin/python .vault/scripts/lint_labels.py
+uv run --project .vault python .vault/scripts/vault_lint.py   # exits 1 if it reports anything
 ```
+
+| Section | What it reports |
+|---|---|
+| `schema` | Missing mandatory fields, an unknown `para` |
+| `placement` | `para`/`project`/`area` that disagree with the folder |
+| `structure` | A second frontmatter block; a `## key: value` heading leaked from frontmatter |
+| `labels` | Near-duplicate spellings, a domain also used as a tag, labels not in lowercase-hyphen form |
+| `templates` | Fixed template frontmatter that would break the schema (a tag that is a domain, both `date` and `created`); MOC templates are skipped |
+| `titles` | Generic filenames (`Untitled`, `notes`, `overview`, ...) |
+
+Notes with `llm: skip` are only checked for title and structure.
 
 ## Notes filed by hand
 
@@ -402,6 +458,22 @@ All automated commits use the prefix **`chore(llm):`**.
   the remote with `git pull --rebase` and pushed again. If that fails too,
   the job exits 1 instead of reporting a green run whose work was lost.
 
+## Run modes
+
+```bash
+uv run --project .vault python .vault/scripts/process_inbox.py              # CI: file, commit, push
+uv run --project .vault python .vault/scripts/process_inbox.py --no-commit  # file, leave changes unstaged
+uv run --project .vault python .vault/scripts/process_inbox.py --dry-run    # report only, write nothing
+```
+
+- A commit stages **only the files the run wrote or deleted** (filed notes,
+  their Inbox sources, enriched notes, new MOCs, the index and the unfileable
+  state), never `git add -A`, so other changes in the working tree stay out of
+  `chore(llm):` commits.
+- `--dry-run` runs the whole pipeline, model calls included, against a
+  temporary copy of the vault and prints the commit message it would make. The
+  vault, its index and its state files are left exactly as they were.
+
 ## Languages
 
 Notes may be written in **French or English**; the LLM handles both. Domains and
@@ -466,8 +538,8 @@ the time, and scores the result against where each note lives today
 prompt or the index format:
 
 ```bash
-.venv/bin/python .vault/scripts/eval.py --model claude-haiku-4-5 --rev my-notes
-.venv/bin/python .vault/scripts/eval.py --rescore .vault/benchmarks/<run>  # re-score, no API
+uv run --project .vault python .vault/scripts/eval.py --model claude-haiku-4-5 --rev my-notes
+uv run --project .vault python .vault/scripts/eval.py --rescore .vault/benchmarks/<run>  # re-score, no API
 ```
 
 Each run is written to `.vault/benchmarks/<date>-<model>/` (`cases.jsonl`: every
@@ -488,17 +560,16 @@ the real vault). API tests are skipped automatically when `ANTHROPIC_API_KEY` is
 unset; the git-step tests run regardless. Run from the repo root:
 
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r .vault/requirements-dev.txt
-.venv/bin/python -m pytest .vault/tests/ -v     # reads the key from .vault/.env
-.venv/bin/python -m pytest .vault/tests/ -v -s  # also stream the live decisions
+uv sync --project .vault                           # creates .vault/.venv from uv.lock
+uv run --project .vault python -m pytest .vault/tests/ -v     # reads the key from .vault/.env
+uv run --project .vault python -m pytest .vault/tests/ -v -s  # also stream the live decisions
 ```
 
 To inspect the notes the model actually produced, pin the throwaway vaults to a
 known (gitignored) directory instead of pytest's auto-cleaned temp dir:
 
 ```bash
-.venv/bin/python -m pytest .vault/tests/ -s --basetemp=.e2e-output
+uv run --project .vault python -m pytest .vault/tests/ -s --basetemp=.e2e-output
 find .e2e-output -path '*/vault/*' -name '*.md'   # browse the filed notes
 ```
 
