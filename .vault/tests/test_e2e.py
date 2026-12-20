@@ -10,7 +10,7 @@ frontmatter, lowercase-hyphenated metadata, file actually moved, index updated)
 over brittle expectations of an exact wording, and only assert a specific PARA
 bucket where the note leaves essentially no room for interpretation.
 
-Run with:  .venv/bin/python -m pytest tests/ -v
+Run with:  uv run --project .vault python -m pytest .vault/tests/ -v
 """
 
 from __future__ import annotations

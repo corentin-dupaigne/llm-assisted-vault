@@ -201,3 +201,20 @@ def test_inconsistent_override_projects_without_project_is_rejected(vault):
     assert outcome["reason"].startswith("rejected: inconsistent placement")
     assert note.exists()  # left untouched in the Inbox
     assert index["notes"] == []
+
+
+def test_created_field_becomes_the_date(vault):
+    """One date: a templated note's own `created` is used for `date`."""
+    fm, _, eff = vault.module.merge_frontmatter(
+        "---\ncreated: 2026-01-15\n---\nBody.\n", **_kwargs())
+    assert "date: 2026-01-15\n" in fm
+    assert eff["date"] == "2026-01-15"
+
+
+def test_schema_drives_the_mandatory_fields_and_roots(vault):
+    m = vault.module
+    assert m.MANDATORY_FIELDS == tuple(m.SCHEMA["required"]) == MANDATORY
+    assert m.ALLOWED_PARA_ROOTS == {"Projects", "Areas", "Resources", "Archive"}
+    assert m.CLASSIFY_TOOL["input_schema"]["properties"]["para"]["enum"] == \
+        m.SCHEMA["properties"]["para"]["enum"]
+    assert m.LABEL_RE.match("machine-learning") and not m.LABEL_RE.match("Machine_Learning")

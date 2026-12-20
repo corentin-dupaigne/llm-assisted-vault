@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "frontmatter.schema.json",
+  "title": "Filed note frontmatter",
+  "description": "The metadata every filed note carries. The single definition read by the pipeline (process_inbox.py) and the lint (vault_lint.py). Other keys are allowed and kept verbatim.",
+  "type": "object",
+  "required": ["domain", "tags", "date", "para", "project"],
+  "properties": {
+    "domain": {
+      "description": "The single primary subject.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "tags": {
+      "description": "Secondary subjects; never the domain.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+    },
+    "date": {
+      "description": "The note's date. Taken from an existing `created` field when the note has one, else the processing date.",
+      "type": "string",
+      "format": "date"
+    },
+    "para": {
+      "description": "The PARA root the note lives in; follows its folder.",
+      "enum": ["Projects", "Areas", "Resources", "Archive"]
+    },
+    "project": {
+      "description": "The project folder under Projects/, else null; follows its folder.",
+      "type": ["string", "null"]
+    },
+    "area": {
+      "description": "The area folder under Areas/; present only for a note in one.",
+      "type": "string"
+    }
+  },
+  "x-vault": {
+    "date_from": "created"
+  }
+}

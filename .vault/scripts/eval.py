@@ -21,8 +21,9 @@ absolute truth.
 
 Usage (from the repo root; reads the key from ``.vault/.env``)::
 
-    .venv/bin/python .vault/scripts/eval.py --model claude-haiku-4-5
-    .venv/bin/python .vault/scripts/eval.py --model claude-sonnet-4-6 --rev my-notes --limit 10
+    uv run --project .vault python .vault/scripts/eval.py --model claude-haiku-4-5
+    uv run --project .vault python .vault/scripts/eval.py --model claude-sonnet-4-6 \
+        --rev my-notes --limit 10
 
 Results land in ``.vault/benchmarks/<date>-<model>/`` — tracked, so runs are
 kept in the repo (see ``.vault/benchmarks/README.md``):
@@ -102,6 +103,11 @@ def links_in(text: str) -> list[str]:
     return sorted({m.strip() for m in _LINK_RE.findall(links_section)})
 
 
+def commit_message(commit: git.Commit) -> str:
+    message = commit.message
+    return message if isinstance(message, str) else message.decode("utf-8", "replace")
+
+
 def case_id(commit: git.Commit, filename: str) -> str:
     return f"{commit.authored_datetime.isoformat()}:{filename}"
 
@@ -109,9 +115,10 @@ def case_id(commit: git.Commit, filename: str) -> str:
 def build_cases(repo: git.Repo, rev: str) -> tuple[list[dict], list[str]]:
     cases: list[dict] = []
     skipped: list[str] = []
-    commits = [c for c in repo.iter_commits(rev) if c.message.startswith("chore(llm):")]
+    commits = [c for c in repo.iter_commits(rev)
+               if commit_message(c).startswith("chore(llm):")]
     for commit in reversed(commits):  # oldest first
-        filed = [m.groups() for line in commit.message.splitlines()
+        filed = [m.groups() for line in commit_message(commit).splitlines()
                  if (m := _ORGANIZE_RE.search(line))]
         if not filed or not commit.parents:
             continue
@@ -142,7 +149,7 @@ def build_cases(repo: git.Repo, rev: str) -> tuple[list[dict], list[str]]:
                                              [t for n in notes for t in n.get("tags") or []]),
                 "notes": notes,
             }
-            final_text = show(repo, rev, final)
+            final_text = show(repo, rev, final) or ""
             inner, _ = pi.split_frontmatter(final_text)
             final_fm = pi.parse_frontmatter(inner)[1] if inner else {}
             parts = Path(final).parts
@@ -207,11 +214,12 @@ def score_case(case: dict, raw_decision: dict, meta: dict) -> dict:
         return result
 
     para, project, area = pi.reconcile_placement(
-        content, decision.get("para"), decision.get("project"), decision.get("area"))
+        content, decision.get("para") or "", decision.get("project"), decision.get("area"))
     placement = pi.build_target_path(para, project, "x.md", area)
     if pi.invented_folder(content, para, project, area, index):
         placement = None
-    preset_tags = preset.get("tags") if isinstance(preset.get("tags"), list) else []
+    raw_tags = preset.get("tags")
+    preset_tags = raw_tags if isinstance(raw_tags, list) else []
     result["got"] = {
         "valid": bool(decision.get("domain")) and placement is not None,
         "para": para,
@@ -256,7 +264,8 @@ def summarize(model: str, results: list[dict], skipped: list[str]) -> dict:
     tokens_in = sum(r["input_tokens"] for r in ok)
     tokens_out = sum(r["output_tokens"] for r in ok)
     price_in, price_out = PRICES.get(model, (None, None))
-    cost = (tokens_in * price_in + tokens_out * price_out) / 1e6 if price_in else None
+    cost = ((tokens_in * price_in + tokens_out * price_out) / 1e6
+            if price_in is not None and price_out is not None else None)
     corrected = [r for r in ok if r["bot_target"] != r["expected"]["path"]]
 
     return {
@@ -297,7 +306,7 @@ def summarize(model: str, results: list[dict], skipped: list[str]) -> dict:
 def new_run_dir(model: str) -> Path:
     """``.vault/benchmarks/<date>-<model>``, suffixed if that run already
     exists, so a new run never overwrites a saved one."""
-    base = pi.VAULT_DIR / "benchmarks" / f"{datetime.now():%Y-%m-%d}-{model}"
+    base = pi.paths.VAULT_DIR / "benchmarks" / f"{datetime.now():%Y-%m-%d}-{model}"
     out, n = base, 2
     while out.exists():
         out, n = base.with_name(f"{base.name}-{n}"), n + 1
@@ -318,11 +327,11 @@ def main() -> int:
 
     try:
         from dotenv import load_dotenv
-        load_dotenv(pi.VAULT_DIR / ".env")
+        load_dotenv(pi.paths.VAULT_DIR / ".env")
     except ImportError:
         pass
 
-    repo = git.Repo(pi.REPO_ROOT)
+    repo = git.Repo(pi.paths.REPO_ROOT)
     cases, skipped = build_cases(repo, args.rev)
     if args.limit:
         cases = cases[-args.limit:]
@@ -345,7 +354,7 @@ def main() -> int:
                    for r in saved]
         args.model, out = model, args.rescore
     else:
-        system_prompt = pi.SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
+        system_prompt = pi.paths.SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
         client = Anthropic(max_retries=5)
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             results = list(pool.map(
@@ -363,8 +372,8 @@ def main() -> int:
     with (out / f"cases{suffix}.jsonl").open("w", encoding="utf-8") as fh:
         for r in results:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    (out / f"summary{suffix}.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
-                                      encoding="utf-8")
+    (out / f"summary{suffix}.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for key in ("filed_valid", "placement_exact", "domain_exact_model_decided"):
         print(f"{key:28} {summary[key]['hits']}/{summary[key]['total']} ({summary[key]['rate']})")
