@@ -306,7 +306,7 @@ def summarize(model: str, results: list[dict], skipped: list[str]) -> dict:
 def new_run_dir(model: str) -> Path:
     """``.vault/benchmarks/<date>-<model>``, suffixed if that run already
     exists, so a new run never overwrites a saved one."""
-    base = pi.VAULT_DIR / "benchmarks" / f"{datetime.now():%Y-%m-%d}-{model}"
+    base = pi.paths.VAULT_DIR / "benchmarks" / f"{datetime.now():%Y-%m-%d}-{model}"
     out, n = base, 2
     while out.exists():
         out, n = base.with_name(f"{base.name}-{n}"), n + 1
@@ -327,11 +327,11 @@ def main() -> int:
 
     try:
         from dotenv import load_dotenv
-        load_dotenv(pi.VAULT_DIR / ".env")
+        load_dotenv(pi.paths.VAULT_DIR / ".env")
     except ImportError:
         pass
 
-    repo = git.Repo(pi.REPO_ROOT)
+    repo = git.Repo(pi.paths.REPO_ROOT)
     cases, skipped = build_cases(repo, args.rev)
     if args.limit:
         cases = cases[-args.limit:]
@@ -354,7 +354,7 @@ def main() -> int:
                    for r in saved]
         args.model, out = model, args.rescore
     else:
-        system_prompt = pi.SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
+        system_prompt = pi.paths.SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
         client = Anthropic(max_retries=5)
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             results = list(pool.map(

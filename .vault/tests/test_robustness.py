@@ -341,7 +341,7 @@ def test_alias_wins_over_snapping(vault):
 def test_aliases_file_is_loaded_and_normalized(vault, monkeypatch, tmp_path):
     path = tmp_path / "aliases.json"
     path.write_text('{"Dev Ops": "devops"}', encoding="utf-8")
-    monkeypatch.setattr(vault.module, "ALIASES_PATH", path)
+    monkeypatch.setattr(vault.module.paths, "ALIASES_PATH", path)
     assert vault.module.load_aliases() == {"dev-ops": "devops"}
 
 

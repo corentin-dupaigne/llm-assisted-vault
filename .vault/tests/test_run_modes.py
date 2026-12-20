@@ -50,7 +50,7 @@ def test_dry_run_reports_and_leaves_the_vault_untouched(vault, monkeypatch, caps
     assert vault.index_path.read_text(encoding="utf-8") == index_before
     assert not (vault.root / "unfileable.json").exists()
     # The real paths are restored after the run.
-    assert vault.module.INBOX_DIR == vault.inbox
+    assert vault.module.paths.INBOX_DIR == vault.inbox
     out = capsys.readouterr().out
     assert "chore(llm): organize idea.md → Resources/idea.md" in out
 

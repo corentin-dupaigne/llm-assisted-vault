@@ -44,7 +44,10 @@ hidden `.vault/` directory so the vault stays clean and tool-portable.
 | `Attachments/`                | Binary files and media; never touched by automation.      |
 | `.vault/`                     | All non-vault machinery (hidden from the vault view).     |
 | `.vault/prompts/system.md`    | System prompt sent to Claude for classification.          |
-| `.vault/scripts/process_inbox.py` | The filing pipeline.                                  |
+| `.vault/scripts/process_inbox.py` | Entry point: `main`, `--dry-run`, `--no-commit`.      |
+| `.vault/scripts/vaultlib/`    | The pipeline, one module per concern: `paths`, `schema`, `notes` (frontmatter, titles, links), `index` (index, state, reconciliation), `placement`, `llm`, `filing`, `enrich`, `mocs`, `gitops`. Paths are read as `paths.NAME` at call time, so tests and dry runs redirect them in one place. |
+| `.vault/scripts/vault_lint.py` | Read-only convention report (see *Convention report*).   |
+| `.vault/scripts/eval.py`      | Replays past filing decisions through a model (see *Evaluating*). |
 | `.vault/tests/`               | End-to-end test suite (see Tests below).                  |
 | `.vault/vault.index.json`     | The vault's source of truth (see schema below).           |
 | `.vault/unfileable.json`      | Content hashes of Inbox notes left unfileable (see below). |

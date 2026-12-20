@@ -124,7 +124,7 @@ def check_templates(templates_dir: Path, domains_in_use: set[str]) -> list[str]:
     if not templates_dir.is_dir():
         return findings
     for path in sorted(templates_dir.glob("*.md")):
-        text = pi._TEMPLATER_BLOCK_RE.sub("", pi.read_note(path))
+        text = pi.TEMPLATER_BLOCK_RE.sub("", pi.read_note(path))
         inner, _ = pi.split_frontmatter(text)
         if inner is None:
             continue
@@ -153,7 +153,7 @@ def lint() -> dict[str, list[str]]:
     report = check_notes(notes)
     report["labels"] += check_label_drift(notes)
     domains = {str(v) for p in notes.values() if (v := _frontmatter(p)[0].get("domain"))}
-    report["templates"] += check_templates(pi.REPO_ROOT / "Templates", domains)
+    report["templates"] += check_templates(pi.paths.REPO_ROOT / "Templates", domains)
     return {section: findings for section, findings in report.items() if findings}
 
 
