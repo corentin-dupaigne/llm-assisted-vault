@@ -1,12 +1,15 @@
 # CLAUDE.md
 
-Guidance for working in this repository.
+Guidance for working in this repository, and the single reference for how the
+vault's automation works. The root `README.md` only covers setup and a quick
+start; anything about behaviour belongs here.
 
 ## Project purpose
 
 This repo is an **LLM-assisted personal knowledge management vault**. The user
-captures Markdown notes into `Inbox/` with zero filing decisions. On every push
-to `main`, a GitHub Actions workflow runs `.vault/scripts/process_inbox.py`,
+captures Markdown notes into `Inbox/` with zero filing decisions. On a push to
+`main` or `my-notes` that touches the notes, templates or machinery, a GitHub
+Actions workflow runs the offline checks, then `.vault/scripts/process_inbox.py`,
 which uses the Claude API to classify each note according to the **PARA method**,
 enrich it with metadata and wikilinks, move it to its destination, and record the
 result in `.vault/vault.index.json`. The whole run is committed back to the repo.
@@ -55,7 +58,7 @@ hidden `.vault/` directory so the vault stays clean and tool-portable.
 | `.vault/aliases.json`         | Canonical spellings for domains/tags (see Naming conventions). |
 | `.vault/pyproject.toml`, `.vault/uv.lock` | Python deps (runtime + `dev` group), locked with uv. |
 | `.vault/.env`                 | Local `ANTHROPIC_API_KEY` (gitignored).                   |
-| `.github/workflows/process_inbox.yml` | Triggers the pipeline on push to `main`.          |
+| `.github/workflows/process_inbox.yml` | `checks` job (offline tests, ruff, mypy, convention report), then the pipeline; on push to `main`/`my-notes`. |
 
 `.github/` and `.gitignore` stay at the repo root by necessity: GitHub only
 reads workflows from `.github/workflows/` at the root, and `.gitignore` must
@@ -81,7 +84,7 @@ The automation must **never**:
 - Modify or delete anything in `Atlas/`. The automation may only *create* a
   new MOC there (*Automatic MOCs*).
 - Touch `Templates/` (read only, to render MOCs) or `Attachments/`.
-- Delete any file.
+- Delete any file, or merge notes.
 - Create links from existing notes toward the new note (links only ever flow
   **from** the new note **to** existing ones).
 - Overwrite an already-filed note (immutability — a suffix is added on collision).
@@ -339,7 +342,9 @@ left untouched in `Inbox/` and are not formatted.
   (`devops` / `dev-ops` / `DevOps`).
 - A note has **exactly one** `domain` and **zero or more** `tags`. The `domain`
   is the single subject the note is centrally about; `tags` are secondary
-  subjects it merely touches on.
+  subjects it merely touches on. This gives two levels of navigation: notes
+  *about* a subject (by domain) and notes that *mention* it (by tag), which
+  is how each MOC splits its *Primary* and *Related* lists.
 
 These are enforced in code on the **model's** labels (`canonicalize_labels`,
 after `normalize_decision`), never on a note's own frontmatter:
