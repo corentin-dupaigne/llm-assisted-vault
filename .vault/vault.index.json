@@ -1,11 +1,9 @@
 {
   "projects": [
     "Roadmap Stage",
-    "android-advanced",
     "cka",
     "cni",
-    "projet-recherche",
-    "rse"
+    "projet-recherche"
   ],
   "domains": [
     "biohacking",
@@ -602,28 +600,6 @@
       "area": "q-reviews"
     },
     {
-      "title": "Regles de base",
-      "path": "Projects/android-advanced/Regles de base.md",
-      "domain": "board-games",
-      "tags": [
-        "game-rules"
-      ],
-      "para": "Projects",
-      "project": "android-advanced",
-      "date": "2026-10-03"
-    },
-    {
-      "title": "Rules",
-      "path": "Projects/android-advanced/Rules.md",
-      "domain": "board-games",
-      "tags": [
-        "game-rules"
-      ],
-      "para": "Projects",
-      "project": "android-advanced",
-      "date": "2026-10-03"
-    },
-    {
       "title": "Issues",
       "path": "Projects/projet-recherche/Issues.md",
       "domain": "computer-vision",
@@ -671,38 +647,6 @@
       ],
       "para": "Projects",
       "project": "projet-recherche",
-      "date": "2026-10-03"
-    },
-    {
-      "title": "rse bookmarks",
-      "path": "Projects/rse/rse bookmarks.md",
-      "domain": "sustainability",
-      "tags": [
-        "web-design",
-        "accessibility"
-      ],
-      "para": "Projects",
-      "project": "rse",
-      "date": "2026-10-03"
-    },
-    {
-      "title": "rse pres - mbda report",
-      "path": "Projects/rse/rse pres - mbda report.md",
-      "domain": "sustainability",
-      "tags": [
-        "performance"
-      ],
-      "para": "Projects",
-      "project": "rse",
-      "date": "2026-10-03"
-    },
-    {
-      "title": "rse pres",
-      "path": "Projects/rse/rse pres.md",
-      "domain": "sustainability",
-      "tags": [],
-      "para": "Projects",
-      "project": "rse",
       "date": "2026-10-03"
     },
     {
@@ -792,15 +736,6 @@
       ],
       "para": "Resources",
       "project": null,
-      "date": "2026-10-22"
-    },
-    {
-      "title": "Notes orateur RSE",
-      "path": "Projects/rse/Notes orateur RSE.md",
-      "domain": "sustainability",
-      "tags": [],
-      "para": "Projects",
-      "project": "rse",
       "date": "2026-10-22"
     },
     {
@@ -1390,6 +1325,69 @@
       "para": "Resources",
       "project": null,
       "date": "2026-12-20"
+    },
+    {
+      "title": "Regles de base",
+      "path": "Archive/android-advanced/Regles de base.md",
+      "domain": "board-games",
+      "tags": [
+        "game-rules"
+      ],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-03"
+    },
+    {
+      "title": "Rules",
+      "path": "Archive/android-advanced/Rules.md",
+      "domain": "board-games",
+      "tags": [
+        "game-rules"
+      ],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-03"
+    },
+    {
+      "title": "Notes orateur RSE",
+      "path": "Archive/rse/Notes orateur RSE.md",
+      "domain": "sustainability",
+      "tags": [],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-22"
+    },
+    {
+      "title": "rse bookmarks",
+      "path": "Archive/rse/rse bookmarks.md",
+      "domain": "sustainability",
+      "tags": [
+        "web-design",
+        "accessibility"
+      ],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-03"
+    },
+    {
+      "title": "rse pres - mbda report",
+      "path": "Archive/rse/rse pres - mbda report.md",
+      "domain": "sustainability",
+      "tags": [
+        "performance"
+      ],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-03"
+    },
+    {
+      "title": "rse pres",
+      "path": "Archive/rse/rse pres.md",
+      "domain": "sustainability",
+      "tags": [],
+      "para": "Archive",
+      "project": null,
+      "date": "2026-10-03"
     }
   ],
   "areas": [
