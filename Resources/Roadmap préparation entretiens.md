@@ -6,7 +6,6 @@ date: 2026-11-25
 para: Resources
 project: null
 ---
-# Roadmap préparation entretiens
 
 > [!info] Chaque semaine
 >

@@ -76,9 +76,8 @@ Le benchmark complet a été lancé pendant la nuit : **8 méthodes × 3 scènes
 ### 10. Questions pour les chercheurs
 
 - Quelle **précision géométrique** est nécessaire pour la formation : 1 cm, 5 cm ?
-- Leur **PC GPU** est-il disponible, et quelle carte a-t-il, pour les méthodes lourdes et la capture finale ?
-- Est-il possible d'avoir un **accès à la salle** avec des mesures de référence (télémètre, voire un scan laser) ?
-
+Reponse :
+- similaire ou egal aux precisions photogrammetriques
 ## Links
 
 - [[Gaussian Splatting pipeline]]

@@ -1,0 +1,13 @@
+- overfitting
+- overfitting adaptatif
+- Descente de gradient
+- epoche
+- LoRa
+- Rag
+- MCP
+- DB vectorielle
+- cut of date
+- RustFS
+- MLFlow
+- Prefect
+- Dift d'un modele : a quel point on s'eloigne de l'objectif initial
