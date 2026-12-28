@@ -1,6 +1,10 @@
 ---
 tags: [mercari, job-description, keywords]
 source: "[[Mercari Security Engineer Internship JD]]"
+domain: mobile-security
+date: 2026-12-28
+para: Projects
+project: Mercari Prep
 ---
 # Mercari job description keywords — Security Engineer Intern
 
@@ -174,3 +178,13 @@ source: "[[Mercari Security Engineer Internship JD]]"
   - My experience: GitHub Actions pipelines, code scanning, secrets in CI.
   - To work on: GitHub org security settings (branch protection, rulesets, token permissions). → [[GitHub Actions Security]]
   
+
+## Links
+
+- [[Mercari Security Engineer Internship JD]]
+- [[Mercari interview roadmap]]
+- [[STRIDE]]
+- [[MASVS Coverage Matrix]]
+- [[Security Context]]
+- [[iptables Netfilter and masquerade]]
+- [[Roadmap préparation entretiens]]

@@ -1,3 +1,10 @@
+---
+domain: mobile-security
+tags: [security, owasp, kubernetes, networking, interviews, mercari, roadmap]
+date: 2026-12-28
+para: Projects
+project: Mercari Prep
+---
 
 
 > [!info] How to use this roadmap
@@ -622,3 +629,15 @@ For each one: problem → technical choices → difficulty → result → **what
 - [ ] 4–5 STAR stories ready
 - [ ] 3 questions to ask them
 - [ ] Mic, camera and connection tested; Tokyo time checked (UTC+9, i.e. 8 hours ahead of Paris in winter)
+
+## Links
+
+- [[Mercari Security Engineer Internship JD]]
+- [[Mercari - Annotated job description]]
+- [[MASVS Coverage Matrix]]
+- [[STRIDE]]
+- [[Networking - TLS]]
+- [[Networking - TCP handshake]]
+- [[Networking - HTTP request end to end]]
+- [[Networking - DNS resolution]]
+- [[Roadmap préparation entretiens]]

@@ -1,3 +1,10 @@
+---
+domain: mobile-security
+tags: [security, job-description, mercari, interviews, kubernetes, devops]
+date: 2026-12-28
+para: Projects
+project: Mercari Prep
+---
 
 [Overview](https://apply.workable.com/mercari/j/50B095B785/) · [Application](https://apply.workable.com/mercari/j/50B095B785/apply/)
 

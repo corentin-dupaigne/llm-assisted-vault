@@ -1,5 +1,7 @@
 {
   "projects": [
+    "DSA",
+    "Mercari Prep",
     "Roadmap Stage",
     "cka",
     "cni",
@@ -90,7 +92,10 @@
     "benchmark",
     "rapport",
     "eth3d",
-    "roadmapweek-1"
+    "roadmapweek-1",
+    "mercari",
+    "job-description",
+    "keywords"
   ],
   "notes": [
     {
@@ -1388,6 +1393,63 @@
       "para": "Archive",
       "project": null,
       "date": "2026-10-03"
+    },
+    {
+      "title": "BackTracking",
+      "path": "Projects/DSA/BackTracking.md",
+      "domain": "leetcode",
+      "tags": [
+        "algo"
+      ],
+      "para": "Projects",
+      "project": "DSA",
+      "date": "2026-12-28"
+    },
+    {
+      "title": "Mercari - Annotated job description",
+      "path": "Projects/Mercari Prep/Mercari - Annotated job description.md",
+      "domain": "mobile-security",
+      "tags": [
+        "mercari",
+        "job-description",
+        "keywords"
+      ],
+      "para": "Projects",
+      "project": "Mercari Prep",
+      "date": "2026-12-28"
+    },
+    {
+      "title": "Mercari Security Engineer Internship JD",
+      "path": "Projects/Mercari Prep/Mercari Security Engineer Internship JD.md",
+      "domain": "mobile-security",
+      "tags": [
+        "security",
+        "job-description",
+        "mercari",
+        "interviews",
+        "kubernetes",
+        "devops"
+      ],
+      "para": "Projects",
+      "project": "Mercari Prep",
+      "date": "2026-12-28"
+    },
+    {
+      "title": "Mercari interview roadmap",
+      "path": "Projects/Mercari Prep/Mercari interview roadmap.md",
+      "domain": "mobile-security",
+      "tags": [
+        "security",
+        "owasp",
+        "kubernetes",
+        "networking",
+        "interviews",
+        "mercari",
+        "roadmap"
+      ],
+      "para": "Projects",
+      "project": "Mercari Prep",
+      "date": "2026-12-28"
     }
   ],
   "areas": [
