@@ -1450,6 +1450,21 @@
       "para": "Projects",
       "project": "Mercari Prep",
       "date": "2026-12-28"
+    },
+    {
+      "title": "Create multiple pods with one logging and the another printing the logs",
+      "path": "Projects/cka/Create multiple pods with one logging and the another printing the logs.md",
+      "domain": "kubernetes",
+      "tags": [
+        "pods",
+        "sidecar",
+        "storage",
+        "cka",
+        "devops"
+      ],
+      "para": "Projects",
+      "project": "cka",
+      "date": "2026-12-29"
     }
   ],
   "areas": [
